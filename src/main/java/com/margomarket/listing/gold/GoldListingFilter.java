@@ -26,9 +26,6 @@ public class GoldListingFilter {
     @Max(100_000_000)
     private Long maxPrice;
 
-    @Size(max = 200)
-    private String search;
-
     private String sort = "newest";
 
     @Min(1)

@@ -34,7 +34,6 @@ export class GoldFormComponent {
     amount: '',
     rateMode: 'M_PER_PLN' as GoldRateMode,
     rate: '',
-    description: '',
     contact: '',
   };
   protected submitted = false;
@@ -107,7 +106,6 @@ export class GoldFormComponent {
                 : l.goldRateMode === 'PLN_PER_G' && l.ratePriceMinor !== null
                   ? plnInput(l.ratePriceMinor)
                   : '',
-            description: l.description || '',
             contact: l.contact || '',
           };
           if (l.goldRateMode === 'PACKAGE')
@@ -130,7 +128,6 @@ export class GoldFormComponent {
       goldAmount,
       rateMode: this.form.rateMode,
       ...quote,
-      description: this.form.description,
       contact: this.form.contact,
     };
     const save = this.id

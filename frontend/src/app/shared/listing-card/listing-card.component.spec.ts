@@ -11,7 +11,7 @@ const gold: GoldListingResponse = {
   id: 5, itemId: null, itemName: 'Złoto', iconUrl: null, itemDescription: null, itemStats: null, itemType: null, level: null,
   enhancementLevel: 0, bound: false, rarity: null, price: null, currency: { id: 1, name: 'pln' }, server: { id: 2, name: 'Classic' },
   contact: null, status: 'active', listingKind: 'GOLD', goldAmount: 1_500_000_000, priceMinor: 3_450, goldRateMode: 'PLN_PER_G',
-  rateGoldUnits: 1_000_000_000, ratePriceMinor: 2_300, description: 'Szybka wymiana', sellerId: 1,
+  rateGoldUnits: 1_000_000_000, ratePriceMinor: 2_300, description: null, sellerId: 1,
   sellerDisplayName: 'Gracz', createdAt: '2026-11-20T10:00:00', soldAt: null
 };
 
@@ -36,7 +36,6 @@ describe('listing card for gold', () => {
     expect(element.querySelector('.listing-head .gold-frame img')?.getAttribute('src')).toBe('icons/gold-coins.svg');
     expect(element.querySelector('h3')?.textContent).toContain('1,5g');
     expect(element.querySelector('.meta')?.textContent).toContain('Świat: Classic');
-    expect(element.textContent).toContain('Szybka wymiana');
   });
 
   it('gives the owner edit, sold, withdraw and delete actions', () => {

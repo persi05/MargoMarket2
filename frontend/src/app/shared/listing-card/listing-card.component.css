@@ -265,7 +265,6 @@ button.danger {
 /* Złoto ma ten sam układ karty co przedmioty, tylko z ikoną monet zamiast podglądu przedmiotu. */
 .gold-frame { --rarity-color: #e8c35a; --rarity-glow: rgba(232, 195, 90, 0.35); width: 40px; height: 40px; }
 .gold-frame img { width: 30px; height: 30px; }
-.gold-description dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 .gold-error { margin: 0 18px 14px; color: #fca5a5; }
 
 .listing-head h3 a { color:inherit; text-decoration:none; }

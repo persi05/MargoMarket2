@@ -8,8 +8,6 @@
         }
       </select></label
     ><label
-      ><span class="sr-only">Szukaj w opisach</span><input placeholder="Szukaj w opisach" name="search" [(ngModel)]="filters.search" maxlength="200" /></label
-    ><label
       ><span class="sr-only">Ilość od (m)</span><input placeholder="Ilość od (m)"
         name="minAmount"
         [(ngModel)]="filters.minAmount"
@@ -72,7 +70,7 @@
       @for (l of r.content; track l.id) {
         <tr>
           @if (auth.isLoggedIn) {<td class="cell-fav"><button type="button" class="favorite-star" [class.is-favorite]="favoriteIds.has(l.id)" [attr.aria-pressed]="favoriteIds.has(l.id)" [attr.aria-label]="favoriteIds.has(l.id) ? 'Usuń z obserwowanych' : 'Dodaj do obserwowanych'" [disabled]="favoriteBusy.has(l.id)" (click)="toggleFavorite(l)">{{favoriteIds.has(l.id) ? '★' : '☆'}}</button></td>}
-          <td class="cell-main"><strong>{{goldAmount(l.goldAmount!)}}</strong>@if(l.description){<small class="gold-description">{{l.description}}</small>}</td>
+          <td class="cell-main"><strong>{{goldAmount(l.goldAmount!)}}</strong></td>
           <td data-label="Kurs"><mm-private-detail [value]="l.ratePriceMinor === null ? null : goldRate(l.goldRateMode,l.rateGoldUnits,l.ratePriceMinor)" [compact]="true" /></td>
           <td class="money" data-label="Cena pakietu"><mm-private-detail [value]="l.priceMinor === null ? null : goldPrice(l.priceMinor)" [compact]="true" /></td>
           <td class="seller-cell" data-label="Sprzedający"><span><a class="seller-link" [routerLink]="['/u',l.sellerId,'profil']">{{l.sellerDisplayName}}</a>@if(viewer?.id !== l.sellerId){<a class="contact-chat" [routerLink]="['/messages/new',l.id]" [attr.aria-label]="'Napisz do sprzedającego: ' + goldAmount(l.goldAmount!)">Napisz wiadomość</a>}</span></td><td data-label="Serwer">{{l.server.name}}</td>
