@@ -3361,10 +3361,6 @@ components:
           format: int32
           maximum: 1000000
           minimum: 1
-        search:
-          type: string
-          maxLength: 200
-          minLength: 0
         serverId:
           type: integer
           format: int64
@@ -3376,10 +3372,6 @@ components:
         contact:
           type: string
           maxLength: 50
-          minLength: 0
-        description:
-          type: string
-          maxLength: 2000
           minLength: 0
         goldAmount:
           type: integer

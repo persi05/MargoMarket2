@@ -58,21 +58,6 @@ public class GoldListingService {
             if (f.getMaxAmount() != null) p.add(cb.le(root.get("goldAmount"), f.getMaxAmount()));
             if (f.getMinPrice() != null) p.add(cb.ge(root.get("priceMinor"), f.getMinPrice()));
             if (f.getMaxPrice() != null) p.add(cb.le(root.get("priceMinor"), f.getMaxPrice()));
-            if (f.getSearch() != null && !f.getSearch().isBlank()) p.add(
-                cb.like(
-                    cb.lower(root.get("description")),
-                    "%" +
-                        f
-                            .getSearch()
-                            .trim()
-                            .toLowerCase(Locale.ROOT)
-                            .replace("!", "!!")
-                            .replace("%", "!%")
-                            .replace("_", "!_") +
-                        "%",
-                    '!'
-                )
-            );
             return cb.and(p.toArray(Predicate[]::new));
         };
         return listings.findAll(
@@ -147,7 +132,7 @@ public class GoldListingService {
         l.setGoldRateMode(r.rateMode());
         l.setRateGoldUnits(r.rateGoldUnits());
         l.setRatePriceMinor(r.ratePriceMinor());
-        l.setDescription(r.description() == null ? null : r.description().trim());
+        l.setDescription(null);
         l.setContact(r.contact() == null ? "" : r.contact().trim());
     }
 }

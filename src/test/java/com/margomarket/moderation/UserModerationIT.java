@@ -122,7 +122,7 @@ class UserModerationIT {
 
     GoldListingRequest gold() {
         return new GoldListingRequest(
-                world, 2000000000L, "PLN_PER_G", 1000000000L, 3000L, "Pakiet", "");
+                world, 2000000000L, "PLN_PER_G", 1000000000L, 3000L, "");
     }
 
     void block(User user, ModerationScope scope) {

@@ -39,7 +39,6 @@ export class GoldPageComponent {
   protected discussion: ListingResponse | null = null;
   protected filters = {
     serverId: '',
-    search: '',
     minAmount: '',
     maxAmount: '',
     minPrice: '',
@@ -76,7 +75,7 @@ export class GoldPageComponent {
     if (!document.hidden && !this.requestInFlight && Date.now() - this.lastLoaded >= 30000) this.load(this.currentPage, true);
   }
   protected resetFilters() {
-    this.filters = {serverId:'',search:'',minAmount:'',maxAmount:'',minPrice:'',maxPrice:'',sort:'newest'};
+    this.filters = {serverId:'',minAmount:'',maxAmount:'',minPrice:'',maxPrice:'',sort:'newest'};
     this.load();
   }
   protected load(page = 1, background = false) {

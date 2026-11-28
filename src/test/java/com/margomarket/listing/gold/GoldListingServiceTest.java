@@ -44,7 +44,7 @@ class GoldListingServiceTest {
         when(statuses.findByName("active")).thenReturn(Optional.of(status));
         when(listings.save(any())).thenAnswer(i -> i.getArgument(0));
         Listing result = service.create(
-            new GoldListingRequest(2L, 1500000000L, "PLN_PER_G", 1000000000L, 2300L, "Opis", null),
+            new GoldListingRequest(2L, 1500000000L, "PLN_PER_G", 1000000000L, 2300L, null),
             owner
         );
         assertThat(result.getListingKind()).isEqualTo("GOLD");
@@ -72,7 +72,7 @@ class GoldListingServiceTest {
         assertThatThrownBy(() ->
             service.update(
                 3L,
-                new GoldListingRequest(1L, 1L, "M_PER_PLN", 1L, 100L, null, null),
+                new GoldListingRequest(1L, 1L, "M_PER_PLN", 1L, 100L, null),
                 other
             )
         ).isInstanceOf(ForbiddenOperationException.class);

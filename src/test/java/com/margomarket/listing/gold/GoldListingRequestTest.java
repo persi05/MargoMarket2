@@ -19,7 +19,6 @@ class GoldListingRequestTest {
                         "PLN_PER_G",
                         1000000000L,
                         2300L,
-                        null,
                         null
                     )
                 )
@@ -27,13 +26,13 @@ class GoldListingRequestTest {
             for (long amount : new long[] { 0, -1, 9000000000000001L })
                 assertThat(
                     validator.validate(
-                        new GoldListingRequest(1L, amount, "M_PER_PLN", 13000000L, 100L, null, null)
+                        new GoldListingRequest(1L, amount, "M_PER_PLN", 13000000L, 100L, null)
                     )
                 ).isNotEmpty();
             for (long price : new long[] { 0, -1, 100000001L })
                 assertThat(
                     validator.validate(
-                        new GoldListingRequest(1L, 1L, "PLN_PER_G", 1000000000L, price, null, null)
+                        new GoldListingRequest(1L, 1L, "PLN_PER_G", 1000000000L, price, null)
                     )
                 ).isNotEmpty();
         }
