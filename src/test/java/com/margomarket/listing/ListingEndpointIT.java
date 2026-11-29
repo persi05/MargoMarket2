@@ -94,16 +94,14 @@ class ListingEndpointIT {
     }
 
     @Test
-    void ownerEditsListingAndGetsTheUpdatedListingBack() throws Exception {
-        long item = jdbc.queryForObject("SELECT item_id FROM listings WHERE id=?", Long.class, listing);
-        long currency = jdbc.queryForObject("SELECT currency_id FROM listings WHERE id=?", Long.class, listing);
-        long server = jdbc.queryForObject("SELECT server_id FROM listings WHERE id=?", Long.class, listing);
-        mvc.perform(put("/api/listings/" + listing).with(user(owner)).contentType("application/json")
-                        .content("{\"itemId\":" + item + ",\"itemName\":\"Miecz testowy\",\"itemTypeId\":1,\"level\":100,\"enhancementLevel\":0,"
-                                + "\"bound\":false,\"rarityId\":1,\"price\":250,\"currencyId\":" + currency + ",\"serverId\":" + server + ",\"contact\":\"\"}"))
+    void deletingHidesTheListingButKeepsTheRow() throws Exception {
+        mvc.perform(delete("/api/listings/" + listing).with(user(owner))).andExpect(status().is2xxSuccessful());
+        assertThat(jdbc.queryForObject(
+                "SELECT s.name FROM listings l JOIN listing_statuses s ON s.id=l.status_id WHERE l.id=?",
+                String.class, listing)).isEqualTo("deleted");
+        mvc.perform(get("/api/listings/mine").with(user(owner)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.price").value(250))
-                .andExpect(jsonPath("$.itemType.name").isNotEmpty());
+                .andExpect(jsonPath("$.content[*].id", org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem((int) listing))));
     }
 
     @Test

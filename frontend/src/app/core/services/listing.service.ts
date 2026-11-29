@@ -119,16 +119,6 @@ export class ListingService {
       .post<ListingResponse>(this.baseUrl + '/gold', request)
       .pipe(tap(() => this.invalidate()));
   }
-  updateGold(id: number, request: unknown): Observable<ListingResponse> {
-    return this.http
-      .put<ListingResponse>(this.baseUrl + '/' + id + '/gold', request)
-      .pipe(tap(() => this.invalidate()));
-  }
-  withdraw(id: number): Observable<ListingResponse> {
-    return this.http
-      .post<ListingResponse>(this.baseUrl + '/' + id + '/withdraw', {})
-      .pipe(tap(() => this.invalidate()));
-  }
 
   private readonly baseUrl = `${environment.apiUrl}/listings`;
 

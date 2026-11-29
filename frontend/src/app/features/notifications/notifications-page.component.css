@@ -77,6 +77,29 @@
   font-weight: 800;
 }
 
+.notification time {
+  display: block;
+  margin-top: 10px;
+}
+
+.notification .action {
+  display: inline-flex;
+  margin-top: 6px;
+  border: 1px solid rgba(168, 201, 138, 0.34);
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: rgba(168, 201, 138, 0.1);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.notification .action:hover,
+.notification button:hover {
+  background: rgba(168, 201, 138, 0.18);
+}
+
 .notification button {
   flex: 0 0 auto;
   border: 1px solid rgba(168, 201, 138, 0.34);

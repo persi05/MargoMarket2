@@ -3,6 +3,7 @@ package com.margomarket.listing.internal;
 import com.margomarket.listing.ListingFilter;
 import com.margomarket.listing.ListingResponse;
 import com.margomarket.listing.ListingService;
+import com.margomarket.shared.NotFoundException;
 import com.margomarket.shared.PageMapper;
 import com.margomarket.shared.PageResponse;
 import com.margomarket.user.User;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -53,7 +53,11 @@ public class ListingController {
 
     @GetMapping("/{id}")
     public ListingResponse getOne(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        return listingMapper.toResponse(listingService.getListing(id), user != null);
+        var listing = listingService.getListing(id);
+        // Deleted listings stay in the database for conversations and reports, but only admins can open them.
+        if ("deleted".equals(listing.getStatus().getName()) && (user == null || !user.isAdmin()))
+            throw new NotFoundException("Ogłoszenie nie istnieje");
+        return listingMapper.toResponse(listing, user != null);
     }
 
     @GetMapping("/mine")
@@ -67,14 +71,6 @@ public class ListingController {
     public ListingResponse create(@Valid @RequestBody ListingRequest request,
                                   @AuthenticationPrincipal User user) {
         return listingMapper.toResponse(listingService.createListing(request, user));
-    }
-
-    @PutMapping("/{id}")
-    public ListingResponse update(@PathVariable Long id,
-                                  @Valid @RequestBody ListingRequest request,
-                                  @AuthenticationPrincipal User user) {
-        listingService.updateListing(id, request, user);
-        return listingMapper.toResponse(listingService.getListing(id));
     }
 
     @PostMapping("/{id}/sold")

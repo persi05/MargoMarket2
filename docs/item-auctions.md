@@ -14,7 +14,7 @@ Licytacje dodała migracja V29. Nie zmienia ona znaczenia cen zapisanych wcześn
 - Oferta złożona w ostatnich 2 minutach przesuwa koniec aukcji na 2 minuty od jej przyjęcia. Takie przedłużenia mogą się powtarzać.
 - Licytować może konto ze zweryfikowanym e-mailem, założone co najmniej 24 godziny wcześniej. Kolumna `users.created_at` przechowuje czas lokalny backendu, dlatego wiek konta liczony jest w strefie JVM.
 - Właściciel aukcji, także administrator, nie licytuje własnego przedmiotu. Prowadzący nie może przebić własnej oferty. Nie ma ofert automatycznych ani przeliczania walut.
-- Po pierwszej ofercie aukcji nie da się edytować, a sprzedawca nie może jej anulować. Zwykłe endpointy edycji i usuwania ogłoszeń tych zasad nie omijają.
+- Po pierwszej ofercie aukcji nie da się edytować, a sprzedawca nie może jej anulować. Licytacji nie da się usunąć zwykłym endpointem usuwania ogłoszeń. Ogłoszeń o stałej cenie i ofert złota nie można edytować w ogóle.
 
 Domyślnie konto może złożyć 30 prób na minutę, z odstępem co najmniej 2 sekund między próbami w jednej aukcji. Wartości ustawia się przez `app.auctions.attempts-per-minute` i `app.auctions.attempt-spacing-seconds`, a interfejs pobiera je z `/api/auctions/config`. Do limitu liczą się także próby odrzucone przez serwis ofert. Nie liczą się natomiast żądania z błędnym JSON-em ani te, które odpadły wcześniej na walidacji lub uwierzytelnianiu. Po przekroczeniu limitu serwer odpowiada kodem 429 z nagłówkiem `Retry-After`.
 

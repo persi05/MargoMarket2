@@ -1,7 +1,6 @@
 package com.margomarket.listing.gold;
 
 import com.margomarket.catalog.Catalog;
-import com.margomarket.listing.internal.FavoriteRepository;
 import com.margomarket.listing.Listing;
 import com.margomarket.listing.internal.ListingRepository;
 import com.margomarket.listing.internal.ListingStatusRepository;
@@ -28,7 +27,6 @@ public class GoldListingService {
     private final ListingRepository listings;
     private final Catalog catalog;
     private final ListingStatusRepository statuses;
-    private final FavoriteRepository favorites;
 
     public Page<Listing> search(GoldListingFilter f) {
         if (
@@ -88,37 +86,6 @@ public class GoldListingService {
         return listings.save(l);
     }
 
-    @Transactional
-    public Listing update(Long id, GoldListingRequest request, User user) {
-        userModeration.requireAllowed(user,ModerationScope.GOLD_LISTINGS);
-        Listing l = owned(id, user);
-        if (!l.isActive()) throw new IllegalArgumentException("Oferta nie jest aktywna");
-        apply(l, request);
-        return l;
-    }
-
-    @Transactional
-    public Listing withdraw(Long id, User user) {
-        Listing l = owned(id, user);
-        if (!l.isActive()) throw new IllegalArgumentException("Oferta nie jest aktywna");
-        l.setStatus(statuses.findByName("withdrawn").orElseThrow());
-        favorites.deleteByListingId(id);
-        return l;
-    }
-
-    private Listing owned(Long id, User user) {
-        Listing l = listings
-            .findByIdWithDetails(id)
-            .orElseThrow(() -> new NotFoundException("Ogłoszenie nie istnieje"));
-        if (
-            !l.getUser().getId().equals(user.getId()) && !user.isAdmin()
-        ) throw new ForbiddenOperationException("Brak uprawnień");
-        if (!"GOLD".equals(l.getListingKind())) throw new IllegalArgumentException(
-            "To nie jest oferta złota"
-        );
-        return l;
-    }
-
     private void apply(Listing l, GoldListingRequest r) {
         l.setServer(
             catalog
@@ -132,7 +99,6 @@ public class GoldListingService {
         l.setGoldRateMode(r.rateMode());
         l.setRateGoldUnits(r.rateGoldUnits());
         l.setRatePriceMinor(r.ratePriceMinor());
-        l.setDescription(null);
         l.setContact(r.contact() == null ? "" : r.contact().trim());
     }
 }

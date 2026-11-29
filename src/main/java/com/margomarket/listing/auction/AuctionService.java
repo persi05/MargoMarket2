@@ -454,8 +454,13 @@ public class AuctionService {
         return null;
     }
 
+    // Anyone sees an ended auction for 24 hours; the seller, the winner and admins keep it for good.
     private void requireVisible(State auction, User viewer) {
         if ((viewer != null && viewer.isAdmin()) || "ACTIVE".equals(auction.status())) return;
+        if (viewer != null && Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM listings l LEFT JOIN auction_fulfillments f ON f.auction_id=l.id
+                  WHERE l.id=? AND (l.user_id=? OR f.winner_id=?))
+                """, Boolean.class, auction.id(), viewer.getId(), viewer.getId()))) return;
         Instant endedAt = auction.endsAt();
         if ("CANCELLED".equals(auction.status())) {
             endedAt = jdbc.queryForObject(

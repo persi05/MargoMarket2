@@ -2,19 +2,17 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header.compon
 import { SaleModeComponent } from '../../shared/sale-mode/sale-mode.component';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ListingService } from '../../core/services/listing.service';
 import { DictionaryService } from '../../core/services/dictionary.service';
 import { LookupResponse } from '../../core/models/api.models';
 import {
   formatGold,
   parseGoldMillions,
-  goldMillionsInput,
   GoldRateMode,
   defaultGoldRateMode,
   parseGoldRate,
   goldPackageTotal,
-  plnInput,
   formatPln,
 } from '../../core/utils/gold-format';
 @Component({
@@ -27,7 +25,6 @@ import {
 export class GoldFormComponent {
   private service = inject(ListingService);
   private router = inject(Router);
-  private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
   protected worlds: LookupResponse[] = [];
   protected form = {
     serverId: 0,
@@ -54,9 +51,6 @@ export class GoldFormComponent {
   }
   protected busy = false;
   protected error = '';
-  protected get editing() {
-    return this.id !== null;
-  }
   protected get preview() {
     const amount = parseGoldMillions(this.form.amount);
     return amount === null ? 'Możesz wpisać m lub g.' : formatGold(amount);
@@ -88,31 +82,6 @@ export class GoldFormComponent {
     inject(DictionaryService)
       .getAll()
       .subscribe((d) => (this.worlds = d.servers));
-    if (this.id)
-      this.service.getOne(this.id).subscribe({
-        next: (l) => {
-          if (l.listingKind !== 'GOLD' || l.status !== 'active') {
-            this.error = 'Tej oferty nie można edytować.';
-            return;
-          }
-          const mode = l.goldRateMode === 'M_PER_PLN' ? 'M_PER_PLN' : 'PLN_PER_G';
-          this.form = {
-            serverId: l.server.id,
-            amount: goldMillionsInput(l.goldAmount),
-            rateMode: mode,
-            rate:
-              l.goldRateMode === 'M_PER_PLN' && l.rateGoldUnits !== null
-                ? goldMillionsInput(l.rateGoldUnits)
-                : l.goldRateMode === 'PLN_PER_G' && l.ratePriceMinor !== null
-                  ? plnInput(l.ratePriceMinor)
-                  : '',
-            contact: l.contact || '',
-          };
-          if (l.goldRateMode === 'PACKAGE')
-            this.error = 'Ta oferta ma starszą cenę pakietu. Podaj kurs przed zapisaniem zmian.';
-        },
-        error: () => (this.error = 'Nie udało się pobrać oferty.'),
-      });
   }
   protected submit() {
     if (this.busy) return;
@@ -130,10 +99,7 @@ export class GoldFormComponent {
       ...quote,
       contact: this.form.contact,
     };
-    const save = this.id
-      ? this.service.updateGold(this.id, request)
-      : this.service.createGold(request);
-    save.subscribe({
+    this.service.createGold(request).subscribe({
       next: () => this.router.navigateByUrl('/dashboard'),
       error: (e) => {
         this.busy = false;

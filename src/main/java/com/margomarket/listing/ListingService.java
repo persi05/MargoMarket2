@@ -128,20 +128,6 @@ public class ListingService {
     }
 
     @Transactional
-    public Listing updateListing(Long id, ListingRequest request, User currentUser) {
-        userModeration.requireAllowed(currentUser,ModerationScope.ITEM_LISTINGS);
-        Listing listing = lockedListing(id);
-        requireOwnerOrAdmin(listing, currentUser);
-        auctionPolicy.requireFixed(listing);
-        if (listing.isSold()) {
-            throw new IllegalArgumentException("Nie można edytować sprzedanego ogłoszenia");
-        }
-        if (!"ITEM".equals(listing.getListingKind())) throw new IllegalArgumentException("Użyj formularza złota");
-        applyRequest(listing, request);
-        return listing;
-    }
-
-    @Transactional
     public Listing markAsSold(Long id, User currentUser) {
         Listing listing = lockedListing(id);
         requireOwnerOrAdmin(listing, currentUser);
@@ -149,6 +135,7 @@ public class ListingService {
         if (listing.isSold()) {
             return listing;
         }
+        if ("deleted".equals(listing.getStatus().getName())) throw new IllegalArgumentException("Ogłoszenie zostało usunięte");
         if ("GOLD".equals(listing.getListingKind()) && !listing.isActive()) throw new IllegalArgumentException("Oferta złota nie jest aktywna");
         listing.setStatus(getStatus("sold"));
         listing.setSoldAt(LocalDateTime.now());
@@ -164,6 +151,7 @@ public class ListingService {
         return listing;
     }
 
+    /** Hides the listing instead of deleting the row, so conversations, reports and exchanges keep pointing at it. */
     @Transactional
     public void deleteListing(Long id, User currentUser) {
         Listing listing = lockedListing(id);
@@ -172,12 +160,9 @@ public class ListingService {
         if (!currentUser.isAdmin() && !listing.isActive()) {
             throw new IllegalArgumentException("Można usunąć tylko aktywne ogłoszenie");
         }
+        if ("deleted".equals(listing.getStatus().getName())) return;
         favoriteRepository.deleteByListingId(listing.getId());
-        if (listingRepository.hasExchangeConfirmation(id)) {
-            listing.setStatus(getStatus("archived"));
-        } else {
-            listingRepository.delete(listing);
-        }
+        listing.setStatus(getStatus("deleted"));
     }
 
     public void applyRequest(Listing listing, ListingRequest request) {

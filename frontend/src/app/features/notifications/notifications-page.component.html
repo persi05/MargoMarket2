@@ -21,9 +21,9 @@
           <div>
             <span class="type">{{ notification.type === 'LISTING_SOLD' ? 'Sprzedaż ogłoszenia' : notification.type === 'ACCOUNT_WARNING' ? 'Upomnienie od administracji' : notification.type === 'ACCOUNT_RESTRICTION' ? 'Blokada czynności' : notification.type === 'ACCOUNT_RESTRICTION_REVOKED' ? 'Cofnięcie blokady' : notification.type === 'REVIEW_AVAILABLE' ? 'Wystaw opinię' : notification.type === 'SELLER_REVIEW' ? 'Nowa opinia' : 'Powiadomienie' }}</span>
             <p>{{ notification.message }}</p>
-            @if (notification.type === 'REVIEW_AVAILABLE') { <a routerLink="/reviews">Oceń sprzedawcę</a> }
-            @if (notification.type === 'SELLER_REVIEW' && userId) { <a [routerLink]="['/u', userId, 'profil']">Zobacz swoje opinie</a> }
-            @if (notification.auctionId) { <a [routerLink]="['/auctions', notification.auctionId]">Otwórz licytację</a> }
+            @if (notification.type === 'REVIEW_AVAILABLE') { <a class="action" routerLink="/reviews">Oceń sprzedawcę</a> }
+            @if (notification.type === 'SELLER_REVIEW' && userId) { <a class="action" [routerLink]="['/u', userId, 'profil']">Zobacz swoje opinie</a> }
+            @if (notification.auctionId) { <a class="action" [routerLink]="['/auctions', notification.auctionId]">Otwórz licytację</a> }
             <time [dateTime]="notification.createdAt">{{ notification.createdAt | date: 'dd.MM.yyyy HH:mm' }}</time>
           </div>
 
