@@ -46,9 +46,9 @@ export class UserModerationComponent implements OnChanges {
     {
       id: 'ITEM_LISTINGS',
       label: 'Wystawianie przedmiotów',
-      help: 'Publikowanie i edycja zwykłych ogłoszeń.',
+      help: 'Publikowanie zwykłych ogłoszeń.',
     },
-    { id: 'GOLD_LISTINGS', label: 'Wystawianie złota', help: 'Publikowanie i edycja ofert złota.' },
+    { id: 'GOLD_LISTINGS', label: 'Wystawianie złota', help: 'Publikowanie ofert złota.' },
     {
       id: 'AUCTION_LISTINGS',
       label: 'Wystawianie licytacji',

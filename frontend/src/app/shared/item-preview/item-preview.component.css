@@ -1,5 +1,5 @@
 :host { display:inline-block; }
-.item-frame { width:40px; height:40px; cursor:help; }
+.item-frame { width:40px; height:40px; cursor:default; }
 .item-icon { width:34px; height:34px; image-rendering:pixelated; object-fit:contain; }
 .item-tooltip { position:fixed; display:grid; gap:5px; box-sizing:border-box; width:min(340px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); }
 .item-tooltip .description { margin-top:5px; padding-top:9px; border-top:1px solid rgba(168,153,120,.38); color:#d7c9a9; white-space:pre-line; }

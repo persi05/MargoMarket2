@@ -1,5 +1,4 @@
 import { ItemPreviewComponent } from '../item-preview/item-preview.component';
-import { ListingService } from '../../core/services/listing.service';
 import { auctionAmount, auctionStatus } from '../../core/utils/auction-format';
 import { formatGold, formatPln, formatGoldRate } from '../../core/utils/gold-format';
 import { AsyncPipe, DatePipe } from '@angular/common';
@@ -21,9 +20,6 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class ListingCardComponent {
   protected readonly viewer$ = inject(AuthService).user$;
-  private readonly listings = inject(ListingService);
-  protected goldBusy = false;
-  protected goldError = '';
   protected get goldLabel() {
     return formatGold(this.listing.goldAmount!);
   }
@@ -36,20 +32,6 @@ export class ListingCardComponent {
   }
   protected get goldPrice() {
     return formatPln(this.listing.priceMinor);
-  }
-  protected withdrawGold() {
-    if (this.goldBusy) return;
-    this.goldBusy = true;
-    this.listings.withdraw(this.listing.id).subscribe({
-      next: (l) => {
-        this.listing = l;
-        this.goldBusy = false;
-      },
-      error: () => {
-        this.goldError = 'Nie udało się zakończyć oferty.';
-        this.goldBusy = false;
-      },
-    });
   }
 
   @Input({ required: true }) listing!: ListingResponse;
@@ -92,8 +74,6 @@ export class ListingCardComponent {
   protected get statusLabel(): string {
     if (this.isAuction)
       return this.listing.auction ? auctionStatus(this.listing.auction.status) : 'Licytacja';
-    if (this.listing.status === 'withdrawn') return 'Zakończone bez sprzedaży';
-    if (this.listing.status === 'archived') return 'Zarchiwizowane';
     if (this.isActive) {
       return 'Aktywne';
     }

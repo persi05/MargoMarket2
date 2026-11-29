@@ -3,14 +3,11 @@ package com.margomarket.listing.gold;
 import com.margomarket.catalog.Currency;
 import com.margomarket.catalog.Catalog;
 import com.margomarket.catalog.Server;
-import com.margomarket.listing.internal.FavoriteRepository;
 import com.margomarket.listing.Listing;
 import com.margomarket.listing.internal.ListingRepository;
 import com.margomarket.listing.ListingStatus;
 import com.margomarket.listing.internal.ListingStatusRepository;
 import com.margomarket.moderation.UserModerationService;
-import com.margomarket.shared.ForbiddenOperationException;
-import com.margomarket.user.internal.Role;
 import com.margomarket.user.User;
 
 import static org.assertj.core.api.Assertions.*;
@@ -24,13 +21,11 @@ class GoldListingServiceTest {
     ListingRepository listings = mock(ListingRepository.class);
     Catalog catalog = mock(Catalog.class);
     ListingStatusRepository statuses = mock(ListingStatusRepository.class);
-    FavoriteRepository favorites = mock(FavoriteRepository.class);
     GoldListingService service = new GoldListingService(
         mock(UserModerationService.class),
         listings,
         catalog,
-        statuses,
-        favorites
+        statuses
     );
 
     @Test
@@ -54,28 +49,6 @@ class GoldListingServiceTest {
         assertThat(result.getLevel()).isNull();
         assertThat(result.getPrice()).isNull();
         assertThat(result.getPriceMinor()).isEqualTo(3450);
-    }
-
-    @Test
-    void refusesEditingOtherUsersGold() {
-        User owner = new User();
-        owner.setId(1L);
-        User other = new User();
-        other.setId(2L);
-        Role role = new Role();
-        role.setName("user");
-        other.setRole(role);
-        Listing l = new Listing();
-        l.setUser(owner);
-        l.setListingKind("GOLD");
-        when(listings.findByIdWithDetails(3L)).thenReturn(Optional.of(l));
-        assertThatThrownBy(() ->
-            service.update(
-                3L,
-                new GoldListingRequest(1L, 1L, "M_PER_PLN", 1L, 100L, null),
-                other
-            )
-        ).isInstanceOf(ForbiddenOperationException.class);
     }
 
     @Test

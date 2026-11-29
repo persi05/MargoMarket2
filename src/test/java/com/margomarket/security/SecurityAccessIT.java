@@ -179,20 +179,15 @@ class SecurityAccessIT {
 
         @Test
         void strangerCannotChangeSomeoneElsesListing() throws Exception {
-            // A valid body, so the request reaches the ownership check instead of failing validation.
-            String body = "{\"itemId\":1,\"itemName\":\"Przejęty miecz\",\"itemTypeId\":1,\"level\":1,\"enhancementLevel\":0,\"bound\":false,"
-                    + "\"rarityId\":1,\"price\":1,\"currencyId\":1,\"serverId\":1,\"contact\":\"\"}";
             assertThat(status(request(HttpMethod.POST, "/api/listings/" + listing + "/sold").with(user(stranger)))).isEqualTo(403);
             assertThat(status(request(HttpMethod.DELETE, "/api/listings/" + listing).with(user(stranger)))).isIn(403, 404);
-            assertThat(status(request(HttpMethod.PUT, "/api/listings/" + listing).with(user(stranger))
-                    .contentType("application/json").content(body))).isIn(403, 404);
             assertThat(listingStatus(listing)).isEqualTo("active");
             assertThat(jdbc.queryForObject("SELECT price FROM listings WHERE id=?", Long.class, listing)).isEqualTo(100L);
         }
 
         @Test
-        void strangerCannotWithdrawSomeoneElsesGold() throws Exception {
-            assertThat(status(request(HttpMethod.POST, "/api/listings/" + gold + "/withdraw").with(user(stranger)))).isEqualTo(403);
+        void strangerCannotSellOrDeleteSomeoneElsesGold() throws Exception {
+            assertThat(status(request(HttpMethod.DELETE, "/api/listings/" + gold).with(user(stranger)))).isIn(403, 404);
             assertThat(status(request(HttpMethod.POST, "/api/listings/" + gold + "/sold").with(user(stranger)))).isEqualTo(403);
             assertThat(listingStatus(gold)).isEqualTo("active");
         }

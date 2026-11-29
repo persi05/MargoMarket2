@@ -154,50 +154,6 @@ class ListingServiceTest {
     }
 
     @Test
-    void updateListingRejectsUserWhoIsNotOwnerOrAdmin() {
-        User owner = user(1L, "user");
-        User stranger = user(2L, "user");
-        Listing listing = listing(owner, status("active"));
-
-        when(listingRepository.findLockedById(10L)).thenReturn(Optional.of(listing));
-
-        assertThatThrownBy(() -> listingService.updateListing(10L, request("Miecz", "kontakt"), stranger))
-                .isInstanceOf(ForbiddenOperationException.class);
-    }
-
-    @Test
-    void updateListingRejectsSoldListingEvenForOwner() {
-        User owner = user(1L, "user");
-        Listing listing = listing(owner, status("sold"));
-
-        when(listingRepository.findLockedById(10L)).thenReturn(Optional.of(listing));
-
-        assertThatThrownBy(() -> listingService.updateListing(10L, request("Miecz", "kontakt"), owner))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void updateListingAllowsAdminToEditSomeoneElsesActiveListing() {
-        User owner = user(1L, "user");
-        User admin = user(2L, "admin");
-        Listing listing = listing(owner, status("active"));
-        ListingRequest request = request("  Zbroja  ", "  mail@example.com  ");
-
-        when(listingRepository.findLockedById(10L)).thenReturn(Optional.of(listing));
-        mockLookups(server(1L), itemType(2L), rarity(3L), currency(4L));
-
-        Listing updated = listingService.updateListing(10L, request, admin);
-
-        assertThat(updated).isSameAs(listing);
-        assertThat(updated.getItemName()).isEqualTo("Smoczy miecz");
-        assertThat(updated.getContact()).isEqualTo("mail@example.com");
-        assertThat(updated.getLevel()).isEqualTo(100);
-        assertThat(updated.getEnhancementLevel()).isZero();
-        assertThat(updated.isBound()).isTrue();
-        assertThat(updated.getPrice()).isEqualTo(2500L);
-    }
-
-    @Test
     void markAsSoldChangesStatusAndSetsSoldAtForOwner() {
         User owner = user(1L, "user");
         Listing listing = listing(owner, status("active"));
@@ -238,17 +194,20 @@ class ListingServiceTest {
     }
 
     @Test
-    void deleteListingDeletesWhenCurrentUserIsOwner() {
+    void deleteListingHidesItWhenCurrentUserIsOwner() {
         User owner = user(1L, "user");
         Listing listing = listing(owner, status("active"));
         listing.setId(10L);
+        ListingStatus deleted = status("deleted");
 
         when(listingRepository.findLockedById(10L)).thenReturn(Optional.of(listing));
+        when(listingStatusRepository.findByName("deleted")).thenReturn(Optional.of(deleted));
 
         listingService.deleteListing(10L, owner);
 
+        assertThat(listing.getStatus()).isSameAs(deleted);
         verify(favoriteRepository).deleteByListingId(10L);
-        verify(listingRepository).delete(listing);
+        verify(listingRepository, never()).delete(any(Listing.class));
     }
 
     @Test
@@ -271,13 +230,16 @@ class ListingServiceTest {
         User admin = user(2L, "admin");
         Listing listing = listing(owner, status("sold"));
         listing.setId(10L);
+        ListingStatus deleted = status("deleted");
 
         when(listingRepository.findLockedById(10L)).thenReturn(Optional.of(listing));
+        when(listingStatusRepository.findByName("deleted")).thenReturn(Optional.of(deleted));
 
         listingService.deleteListing(10L, admin);
 
+        assertThat(listing.getStatus()).isSameAs(deleted);
         verify(favoriteRepository).deleteByListingId(10L);
-        verify(listingRepository).delete(listing);
+        verify(listingRepository, never()).delete(any(Listing.class));
     }
 
     @Test

@@ -25,9 +25,6 @@ public interface ListingRepository extends JpaRepository<Listing, Long>, org.spr
     @EntityGraph(attributePaths = {"user", "item", "itemType", "rarity", "currency", "server", "status"})
     Page<Listing> findAll(org.springframework.data.jpa.domain.Specification<Listing> specification, Pageable pageable);
 
-    @Query(value="SELECT EXISTS (SELECT 1 FROM exchange_confirmations WHERE listing_id = :id)", nativeQuery=true)
-    boolean hasExchangeConfirmation(@Param("id") Long id);
-
     @EntityGraph(attributePaths = {"user", "item", "itemType", "rarity", "currency", "server", "status"})
     @Query("SELECT l FROM Listing l WHERE l.user.id = :id AND l.status.name = 'active' ORDER BY l.createdAt DESC, l.id DESC")
     Page<Listing> findPublicActive(@Param("id") Long id, Pageable pageable);
@@ -58,7 +55,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long>, org.spr
     @Query(value = """
         SELECT l
         FROM Listing l
-        WHERE l.user = :user
+        WHERE l.user = :user AND l.status.name <> 'deleted'
         ORDER BY
           CASE
             WHEN l.status.name = 'active' THEN 0
@@ -67,7 +64,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long>, org.spr
           END,
           l.createdAt DESC,
           l.id DESC
-        """, countQuery = "SELECT COUNT(l) FROM Listing l WHERE l.user = :user")
+        """, countQuery = "SELECT COUNT(l) FROM Listing l WHERE l.user = :user AND l.status.name <> 'deleted'")
     Page<Listing> findByUserSortedByStatusAndCreatedAtDesc(@Param("user") User user, Pageable pageable);
 
     @EntityGraph(attributePaths = {"user", "item", "itemType", "rarity", "currency", "server", "status"})

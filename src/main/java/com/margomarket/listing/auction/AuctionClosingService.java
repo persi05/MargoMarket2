@@ -2,6 +2,7 @@ package com.margomarket.listing.auction;
 
 import com.margomarket.notification.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ public class AuctionClosingService {
     private final AuctionService service;
     private final NotificationService notifications;
     private final AuctionRealtimePublisher realtime;
+    private final ApplicationEventPublisher events;
 
     @Transactional
     public void closeDue() {
@@ -39,13 +41,16 @@ public class AuctionClosingService {
                     "AUCTION_ENDED",
                     "Licytacja zakończona: " + l.get("item_name"),
                     "end:" + id);
-            if (a.leaderId() != null)
+            if (a.leaderId() != null) {
                 notifications.auction(
                         a.leaderId(),
                         id,
                         "AUCTION_WON",
-                        "Wygrywasz licytację: " + l.get("item_name") + ". Uzgodnij wymianę ze sprzedającym.",
+                        "Wygrywasz licytację: " + l.get("item_name") + ". Rozmowa ze sprzedającym czeka w wiadomościach.",
                         "win:" + id);
+                events.publishEvent(new AuctionWonEvent(
+                        id, (String) l.get("item_name"), a.highestAmount(), a.currency()));
+            }
             realtime.changed(id, a.version() + 1);
         }
     }

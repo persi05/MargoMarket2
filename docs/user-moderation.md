@@ -1,6 +1,6 @@
 # Moderacja kont użytkowników
 
-Blokady i upomnienia nadaje administrator na publicznym profilu użytkownika, w sekcji **Moderacja konta**. Ograniczenia da się nakładać osobno na publikowanie i edycję przedmiotów, złota i licytacji, na składanie ofert, na wiadomości i na komentarze. Blokada całego konta działa natychmiast: unieważnia wcześniej wydane tokeny i zamyka otwarte połączenia WebSocket.
+Blokady i upomnienia nadaje administrator na publicznym profilu użytkownika, w sekcji **Moderacja konta**. Ograniczenia da się nakładać osobno na publikowanie przedmiotów i złota, na tworzenie i edycję licytacji, na składanie ofert, na wiadomości i na komentarze. Blokada całego konta działa natychmiast: unieważnia wcześniej wydane tokeny i zamyka otwarte połączenia WebSocket.
 
 Okres blokady podaje się jako czas trwania, jako datę zakończenia albo jako bezterminowy. Ograniczenia czasowe wygasają same, bez restartu i bez zadania cyklicznego.
 

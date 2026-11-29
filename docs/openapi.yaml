@@ -270,7 +270,7 @@ paths:
       tags:
       - "Administracja: blokowane słowa"
     put:
-      operationId: update_3
+      operationId: update_1
       parameters:
       - in: path
         name: id
@@ -752,7 +752,7 @@ paths:
       - "Administracja: światy"
   /api/admin/worlds/{id}:
     put:
-      operationId: update_2
+      operationId: update
       parameters:
       - in: path
         name: id
@@ -2375,38 +2375,6 @@ paths:
             \ np. `code` i `retryAfterSeconds`."
       tags:
       - Ogłoszenia
-    put:
-      operationId: update
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ListingRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ListingResponse"
-          description: OK
-        "4XX":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiError"
-          description: "Błąd żądania (walidacja, brak uprawnień, ograniczenie konta,\
-            \ konflikt). Ograniczenia konta i limity zapytań zwracają dodatkowe pola,\
-            \ np. `code` i `retryAfterSeconds`."
-      tags:
-      - Ogłoszenia
   /api/listings/{id}/favorite:
     delete:
       operationId: removeFavorite
@@ -2452,39 +2420,6 @@ paths:
             \ np. `code` i `retryAfterSeconds`."
       tags:
       - Ogłoszenia
-  /api/listings/{id}/gold:
-    put:
-      operationId: update_1
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GoldListingRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ListingResponse"
-          description: OK
-        "4XX":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiError"
-          description: "Błąd żądania (walidacja, brak uprawnień, ograniczenie konta,\
-            \ konflikt). Ograniczenia konta i limity zapytań zwracają dodatkowe pola,\
-            \ np. `code` i `retryAfterSeconds`."
-      tags:
-      - Ogłoszenia złota
   /api/listings/{id}/sold:
     post:
       operationId: markAsSold
@@ -2512,33 +2447,6 @@ paths:
             \ np. `code` i `retryAfterSeconds`."
       tags:
       - Ogłoszenia
-  /api/listings/{id}/withdraw:
-    post:
-      operationId: withdraw
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ListingResponse"
-          description: OK
-        "4XX":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiError"
-          description: "Błąd żądania (walidacja, brak uprawnień, ograniczenie konta,\
-            \ konflikt). Ograniczenia konta i limity zapytań zwracają dodatkowe pola,\
-            \ np. `code` i `retryAfterSeconds`."
-      tags:
-      - Ogłoszenia złota
   /api/listings/{listingId}/comments:
     get:
       operationId: getComments

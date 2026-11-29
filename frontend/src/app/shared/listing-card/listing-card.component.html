@@ -35,9 +35,7 @@
 
     <div class="actions">
       @if (showOwnerActions && isActive) {
-        <a class="message-seller" [routerLink]="['/gold/edit', listing.id]">Edytuj</a>
         <button type="button" (click)="sold.emit(listing)">Oznacz jako sprzedane</button>
-        <button type="button" [disabled]="goldBusy" (click)="withdrawGold()">Zakończ bez sprzedaży</button>
       }
       @if (showOwnerActions && canDelete) {
         <button type="button" class="danger" (click)="deleteListing.emit(listing)">Usuń</button>
@@ -60,7 +58,6 @@
       }
     </div>
   </footer>
-  @if (goldError) {<p class="gold-error" role="alert">{{ goldError }}</p>}
 </article>
 } @else {
 <article class="listing" [class.owner-listing]="showOwnerActions" [class.profile-listing]="showMessageAction" [class.favorite-listing]="favoriteMode" [class.admin-listing]="showSoldAt">

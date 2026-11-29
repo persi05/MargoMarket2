@@ -206,22 +206,14 @@ class UserModerationIT {
 
     @Test
     void editingCannotBypassPublishingRestrictions() {
-        var regular = listings.createListing(listing(), target);
-        var golden = gold.create(gold(), target);
         var auction = auctions.create(auction(), target);
         for (var scope :
                 List.of(
                         ModerationScope.ITEM_LISTINGS,
                         ModerationScope.GOLD_LISTINGS,
                         ModerationScope.AUCTION_LISTINGS)) block(target, scope);
-        assertThatThrownBy(() -> listings.updateListing(regular.getId(), listing(), target))
-                .isInstanceOf(UserRestrictedException.class);
-        assertThatThrownBy(() -> gold.update(golden.getId(), gold(), target))
-                .isInstanceOf(UserRestrictedException.class);
         assertThatThrownBy(() -> auctions.update(auction.id(), auction(), target))
                 .isInstanceOf(UserRestrictedException.class);
-        assertThat(gold.withdraw(golden.getId(), target).getStatus().getName())
-                .isEqualTo("withdrawn");
     }
 
     @Test

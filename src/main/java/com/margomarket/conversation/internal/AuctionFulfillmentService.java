@@ -3,11 +3,16 @@ package com.margomarket.conversation.internal;
 import com.margomarket.listing.Listing;
 import com.margomarket.listing.ListingService;
 import com.margomarket.listing.auction.AuctionSettlement;
+import com.margomarket.listing.auction.AuctionWonEvent;
 import com.margomarket.shared.ForbiddenOperationException;
 import com.margomarket.shared.Inputs;
 import com.margomarket.shared.NotFoundException;
 import com.margomarket.user.User;
 import com.margomarket.user.UserDirectory;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -35,6 +40,26 @@ public class AuctionFulfillmentService {
                 || Set.of("CANCELLED", "DISPUTED").contains(f.get("status")))
             throw new IllegalArgumentException("Realizacja nie jest dostępna");
         if (f.get("conversation_id") != null) return ((Number) f.get("conversation_id")).longValue();
+        return open(id, listing, winner, user.getId(),
+                "Rozmowa dotyczy realizacji wygranej licytacji. Serwis nie weryfikuje środków i nie realizuje płatności.");
+    }
+
+    /** Opens the seller–winner chat right after an auction ends with a winner, with a system message about the result. */
+    @Transactional
+    public void openAfterWin(AuctionWonEvent event) {
+        long id = event.auctionId();
+        String auctionStatus = auctions.lock(id);
+        var f = fulfillment(id);
+        if (!"ENDED_WITH_WINNER".equals(auctionStatus)
+                || !"PENDING_CONTACT".equals(f.get("status"))
+                || f.get("conversation_id") != null) return;
+        open(id, listings.getListing(id), ((Number) f.get("winner_id")).longValue(), null,
+                "Licytacja przedmiotu „" + event.itemName() + "” zakończyła się. Wygrywająca oferta: "
+                        + amount(event.amount(), event.currency())
+                        + ". Uzgodnijcie tutaj szczegóły wymiany. Serwis nie weryfikuje środków i nie realizuje płatności.");
+    }
+
+    private long open(long id, Listing listing, long winner, Long actorId, String systemMessage) {
         var c = conversations.findByListingAndBuyer(id, winner).orElse(null);
         if (c == null) {
             c = new Conversation();
@@ -43,17 +68,29 @@ public class AuctionFulfillmentService {
             c.setSeller(listing.getUser());
             c.setBuyer(users.reference(winner));
             c = conversations.saveAndFlush(c);
-            access.saveSystem(
-                    c,
-                    "Rozmowa dotyczy realizacji wygranej licytacji. Serwis nie weryfikuje środków i nie realizuje płatności.");
+            access.saveSystem(c, systemMessage);
         }
         jdbc.update(
                 "UPDATE auction_fulfillments SET conversation_id=?,status='IN_PROGRESS',updated_at=clock_timestamp() WHERE auction_id=?",
                 c.getId(),
                 id);
-        auctions.audit(id, user.getId(), "CONTACT_STARTED", null);
+        auctions.audit(id, actorId, "CONTACT_STARTED", null);
         auctions.changed(id);
         return c.getId();
+    }
+
+    /** Same notation as the auction page: grosze as złote, gold units as g / m. */
+    static String amount(long value, String currency) {
+        if ("PLN".equals(currency)) return decimal(value, 100) + " zł";
+        if (value >= 1_000_000_000L) return decimal(value, 1_000_000_000L) + "g";
+        if (value >= 1_000_000L) return decimal(value, 1_000_000L) + "m";
+        return decimal(value, 1);
+    }
+
+    private static String decimal(long value, long divisor) {
+        var symbols = new DecimalFormatSymbols(Locale.forLanguageTag("pl-PL"));
+        var format = new DecimalFormat("#,##0.#########", symbols);
+        return format.format(BigDecimal.valueOf(value).divide(BigDecimal.valueOf(divisor)));
     }
 
     @Transactional

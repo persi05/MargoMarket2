@@ -1,6 +1,7 @@
 package com.margomarket.listing.auction;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -11,7 +12,6 @@ import com.margomarket.conversation.internal.ConversationExchangeService;
 import com.margomarket.conversation.internal.ConversationService;
 import com.margomarket.conversation.internal.ExchangeConfirmationService;
 import com.margomarket.listing.ListingService;
-import com.margomarket.listing.internal.ListingRequest;
 import com.margomarket.moderation.ModerationScope;
 import com.margomarket.moderation.UserModerationService;
 import com.margomarket.profile.internal.PublicProfileService;
@@ -354,9 +354,6 @@ class AuctionIntegrationIT {
         auctions.bid(id, new PlaceBidRequest(1500000000L, "GOLD", UUID.randomUUID()), buyer);
         assertThatThrownBy(() -> auctions.update(id, request("PLN", 1000), seller))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> listings.updateListing(
-                        id, new ListingRequest(item, "Miecz", 1L, 100, 0, false, 1L, 99L, 1L, world, "czat"), seller))
-                .isInstanceOf(ForbiddenOperationException.class);
         assertThatThrownBy(() -> listings.deleteListing(id, admin)).isInstanceOf(ForbiddenOperationException.class);
         assertThatThrownBy(() -> listings.markAsSold(id, seller)).isInstanceOf(ForbiddenOperationException.class);
         assertThatThrownBy(() -> auctions.cancel(id, seller, "Rezygnacja"))
@@ -364,15 +361,21 @@ class AuctionIntegrationIT {
     }
 
     @Test
-    void closingIsIdempotentAndDoesNotConfirmOrSellAndOnlyWinnerCanStartContact() {
+    void closingIsIdempotentOpensTheWinnerChatAndDoesNotConfirmOrSell() {
         long id = create();
         auctions.bid(id, bid(1000), buyer);
         expire(id);
         closing.closeDue();
         closing.closeDue();
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> assertThat(auctions.get(id, seller).fulfillmentStatus()).isEqualTo("IN_PROGRESS"));
         var a = auctions.get(id, seller);
         assertThat(a.status()).isEqualTo("ENDED_WITH_WINNER");
-        assertThat(a.fulfillmentStatus()).isEqualTo("PENDING_CONTACT");
+        assertThat(a.conversationId()).isNotNull();
+        assertThat(jdbc.queryForObject(
+                        "SELECT body FROM conversation_messages WHERE conversation_id=? AND kind='SYSTEM'",
+                        String.class, a.conversationId()))
+                .contains("Wygrywająca oferta");
         assertThat(a.listing().status()).isEqualTo("auction_ended");
         assertThat(profiles.get(seller.getId()).confirmedSales()).isZero();
         assertThat(profiles.get(seller.getId()).endedAuctions()).isEqualTo(1);
@@ -380,6 +383,7 @@ class AuctionIntegrationIT {
         assertThatThrownBy(() -> conversations.start(id, "Obejście", other))
                 .isInstanceOf(ForbiddenOperationException.class);
         long chat = fulfillment.start(id, buyer);
+        assertThat(chat).isEqualTo(a.conversationId());
         assertThat(fulfillment.start(id, seller)).isEqualTo(chat);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM conversations WHERE listing_id=?", Long.class, id))
                 .isEqualTo(1);

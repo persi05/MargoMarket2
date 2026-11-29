@@ -51,18 +51,4 @@ public class GoldListingController {
     ) {
         return mapper.toResponse(service.create(request, user));
     }
-
-    @PutMapping("/{id}/gold")
-    public ListingResponse update(
-        @PathVariable Long id,
-        @Valid @RequestBody GoldListingRequest request,
-        @AuthenticationPrincipal User user
-    ) {
-        return mapper.toResponse(service.update(id, request, user));
-    }
-
-    @PostMapping("/{id}/withdraw")
-    public ListingResponse withdraw(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        return mapper.toResponse(service.withdraw(id, user));
-    }
 }

@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BehaviorSubject } from 'rxjs';
+import { afterEach, describe, expect, it } from 'vitest';
 import { GoldListingResponse } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
-import { ListingService } from '../../core/services/listing.service';
 import { ListingCardComponent } from './listing-card.component';
 
 const gold: GoldListingResponse = {
@@ -19,11 +18,9 @@ describe('listing card for gold', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   function render(inputs: Record<string, unknown>) {
-    const listings = { withdraw: vi.fn(() => of({ ...gold, status: 'withdrawn' })) };
     TestBed.configureTestingModule({
       imports: [ListingCardComponent],
-      providers: [provideRouter([]), { provide: AuthService, useValue: { user$: new BehaviorSubject({ id: 1 }) } },
-        { provide: ListingService, useValue: listings }]
+      providers: [provideRouter([]), { provide: AuthService, useValue: { user$: new BehaviorSubject({ id: 1 }) } }]
     });
     const fixture = TestBed.createComponent(ListingCardComponent);
     for (const [name, value] of Object.entries({ listing: gold, ...inputs })) fixture.componentRef.setInput(name, value);
@@ -38,9 +35,9 @@ describe('listing card for gold', () => {
     expect(element.querySelector('.meta')?.textContent).toContain('Świat: Classic');
   });
 
-  it('gives the owner edit, sold, withdraw and delete actions', () => {
+  it('gives the owner only sold and delete actions', () => {
     const { element } = render({ showOwnerActions: true });
     const actions = Array.from(element.querySelectorAll('.actions a, .actions button')).map(e => e.textContent?.trim());
-    expect(actions).toEqual(['Edytuj', 'Oznacz jako sprzedane', 'Zakończ bez sprzedaży', 'Usuń']);
+    expect(actions).toEqual(['Oznacz jako sprzedane', 'Usuń']);
   });
 });
