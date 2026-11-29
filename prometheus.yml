@@ -1,0 +1,6 @@
+scrape_configs:
+  - job_name: margomarket
+    metrics_path: /actuator/prometheus
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["app:8081"]
