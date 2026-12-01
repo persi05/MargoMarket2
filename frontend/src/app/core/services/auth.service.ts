@@ -9,7 +9,7 @@ import { LoginRequest, LoginResponse, RegisterRequest, UserResponse } from '../m
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly access=inject(AccountAccessService);
+  private readonly access = inject(AccountAccessService);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly tokenKey = 'margomarket.accessToken';

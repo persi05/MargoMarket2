@@ -66,7 +66,7 @@ public class GoldListingService {
 
     @Transactional
     public Listing create(GoldListingRequest request, User owner) {
-        userModeration.requireAllowed(owner,ModerationScope.GOLD_LISTINGS);
+        userModeration.requireAllowed(owner, ModerationScope.GOLD_LISTINGS);
         if (!owner.isEmailVerified()) throw new ForbiddenOperationException("Zweryfikuj konto");
         Listing l = new Listing();
         l.setListingKind("GOLD");

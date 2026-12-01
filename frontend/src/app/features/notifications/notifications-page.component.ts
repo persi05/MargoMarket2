@@ -35,7 +35,9 @@ export class NotificationsPageComponent {
 
   constructor() {
     this.loadNotifications();
-    inject(ChatRealtimeService).events$.pipe(filter(event=>event.kind==='account-access'),takeUntilDestroyed()).subscribe(()=>this.loadNotifications());
+    inject(ChatRealtimeService).events$
+      .pipe(filter(event => event.kind === 'account-access'), takeUntilDestroyed())
+      .subscribe(() => this.loadNotifications());
   }
 
   protected markAsRead(notification: NotificationResponse): void {
@@ -84,7 +86,7 @@ export class NotificationsPageComponent {
   }
 
   private errorMessage(error: HttpErrorResponse, fallback: string): string {
-    if(error.error?.code === 'ACCOUNT_BLOCKED') return error.error.message;
+    if (error.error?.code === 'ACCOUNT_BLOCKED') return error.error.message;
     if (error.status === 401 || error.status === 403) {
       this.authService.logout();
       void this.router.navigate(['/auth']);

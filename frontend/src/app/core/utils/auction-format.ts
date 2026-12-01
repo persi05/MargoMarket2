@@ -13,9 +13,18 @@ export function auctionRemaining(endsAt: string, serverNow: number): string {
   return days ? `${days} d ${hours} godz.` : hours ? `${hours} godz. ${minutes} min` : `${minutes} min ${seconds % 60} s`;
 }
 export function auctionStatus(status: string): string {
-  return ({ACTIVE: 'Trwa licytacja', ENDED_WITH_WINNER: 'Wyłoniono zwycięzcę', ENDED_NO_BIDS: 'Zakończona bez ofert', CANCELLED: 'Anulowana',
-    PENDING_CONTACT: 'Oczekuje na kontakt', IN_PROGRESS: 'Uzgadnianie wymiany', DECLARED_COMPLETED: 'Sprzedawca zadeklarował realizację',
-    ADMIN_CONFIRMED: 'Wymiana potwierdzona przez administratora', DISPUTED: 'Spór do rozpatrzenia'} as Record<string,string>)[status] ?? status;
+  const labels: Record<string, string> = {
+    ACTIVE: 'Trwa licytacja',
+    ENDED_WITH_WINNER: 'Wyłoniono zwycięzcę',
+    ENDED_NO_BIDS: 'Zakończona bez ofert',
+    CANCELLED: 'Anulowana',
+    PENDING_CONTACT: 'Oczekuje na kontakt',
+    IN_PROGRESS: 'Uzgadnianie wymiany',
+    DECLARED_COMPLETED: 'Sprzedawca zadeklarował realizację',
+    ADMIN_CONFIRMED: 'Wymiana potwierdzona przez administratora',
+    DISPUTED: 'Spór do rozpatrzenia'
+  };
+  return labels[status] ?? status;
 }
 
 /** "1 oferta", "3 oferty", "5 ofert", "22 oferty". */

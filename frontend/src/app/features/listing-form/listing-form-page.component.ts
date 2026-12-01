@@ -104,13 +104,35 @@ export class ListingFormPageComponent {
         if (!a.owner || a.bidCount || a.status !== 'ACTIVE') { this.error = 'Tej aukcji nie można edytować.'; return; }
         const l = a.listing;
         if (l.listingKind !== 'ITEM' || !l.itemId) return;
-        this.selectedItem = {id:l.itemId,externalId:0,name:l.itemName,iconUrl:l.iconUrl ?? '',level:l.level,itemType:l.itemType,rarity:l.rarity,description:l.itemDescription,stats:l.itemStats};
-        this.form.patchValue({itemId:l.itemId,itemName:l.itemName,itemTypeId:l.itemType.id,rarityId:l.rarity.id,level:l.level,
-          enhancementLevel:l.enhancementLevel,bound:l.bound,serverId:l.server.id,currencyId:l.currency.id,contact:l.contact || 'Czat MargoMarket',
-          price: a.startingAmount === null ? '' : (a.currency === 'PLN' ? (a.startingAmount / 100).toFixed(2) : goldMillionsInput(a.startingAmount))});
+        this.selectedItem = {
+          id: l.itemId,
+          externalId: 0,
+          name: l.itemName,
+          iconUrl: l.iconUrl ?? '',
+          level: l.level,
+          itemType: l.itemType,
+          rarity: l.rarity,
+          description: l.itemDescription,
+          stats: l.itemStats
+        };
+        this.form.patchValue({
+          itemId: l.itemId,
+          itemName: l.itemName,
+          itemTypeId: l.itemType.id,
+          rarityId: l.rarity.id,
+          level: l.level,
+          enhancementLevel: l.enhancementLevel,
+          bound: l.bound,
+          serverId: l.server.id,
+          currencyId: l.currency.id,
+          contact: l.contact || 'Czat MargoMarket',
+          price: a.startingAmount === null
+            ? ''
+            : (a.currency === 'PLN' ? (a.startingAmount / 100).toFixed(2) : goldMillionsInput(a.startingAmount))
+        });
         this.auctionDescription = l.description || '';
         const end = new Date(a.endsAt);
-        this.auctionEnd = new Date(end.getTime()-end.getTimezoneOffset()*60000).toISOString().slice(0,16);
+        this.auctionEnd = new Date(end.getTime() - end.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       }, error: () => this.error = 'Nie udało się pobrać aukcji do edycji.'
     });
     this.dictionaries$.subscribe((dictionaries) => {
@@ -211,11 +233,20 @@ export class ListingFormPageComponent {
       const end = new Date(this.auctionEnd);
       if (startingAmount === null || !Number.isFinite(end.getTime())) { this.loading = false; return; }
       if (currency === 'GOLD' && this.needsLowGoldConfirm(startingAmount)) { this.loading = false; return; }
-      const request = {itemId:raw.itemId, serverId:raw.serverId, enhancementLevel:raw.enhancementLevel, bound:raw.bound,
-        currency, startingAmount, endsAt:end.toISOString(), description:this.auctionDescription, contact:raw.contact};
-      (this.auctionEditId ? this.auctions.update(this.auctionEditId,request) : this.auctions.create(request))
+      const request = {
+        itemId: raw.itemId,
+        serverId: raw.serverId,
+        enhancementLevel: raw.enhancementLevel,
+        bound: raw.bound,
+        currency,
+        startingAmount,
+        endsAt: end.toISOString(),
+        description: this.auctionDescription,
+        contact: raw.contact
+      };
+      (this.auctionEditId ? this.auctions.update(this.auctionEditId, request) : this.auctions.create(request))
         .pipe(finalize(() => this.loading = false)).subscribe({
-          next: a => void this.router.navigate(['/auctions',a.id]),
+          next: a => void this.router.navigate(['/auctions', a.id]),
           error: e => this.applyServerErrors(e)
         });
       return;
@@ -428,7 +459,12 @@ export class ListingFormPageComponent {
     const apiError = response instanceof HttpErrorResponse ? response.error as ApiError | null : null;
 
     if (apiError?.errors) {
-      const aliases: Record<string,string> = {startingAmount:'price', endsAt:'auctionEnd', description:'auctionDescription', currency:'currencyId'};
+      const aliases: Record<string, string> = {
+        startingAmount: 'price',
+        endsAt: 'auctionEnd',
+        description: 'auctionDescription',
+        currency: 'currencyId'
+      };
       for (const [field, message] of Object.entries(apiError.errors)) this.serverErrors[this.auctionMode ? (aliases[field] || field) : field] = message;
       Object.keys(apiError.errors).forEach((field) => this.form.get(field)?.markAsTouched());
       this.error = this.auctionMode ? '' : 'Backend odrzucił formularz. Popraw zaznaczone pola.';

@@ -76,7 +76,7 @@ public class ConversationService {
 
     @Transactional
     public ConversationResponse start(Long listingId, String body, User buyer) {
-        userModeration.requireAllowed(buyer,ModerationScope.MESSAGES);
+        userModeration.requireAllowed(buyer, ModerationScope.MESSAGES);
         Listing listing = listings.lock(listingId)
                 .orElseThrow(() -> new NotFoundException("Ogłoszenie nie istnieje"));
         if (listing.getUser().getId().equals(buyer.getId())) {
@@ -105,7 +105,7 @@ public class ConversationService {
 
     @Transactional
     public ChatMessageResponse send(Long id, String body, User sender) {
-        userModeration.requireAllowed(sender,ModerationScope.MESSAGES);
+        userModeration.requireAllowed(sender, ModerationScope.MESSAGES);
         Conversation conversation = access.requireParticipant(id, sender);
         if (conversation.getClosedAt() != null) {
             throw new IllegalArgumentException("Ta wymiana jest zakończona.");

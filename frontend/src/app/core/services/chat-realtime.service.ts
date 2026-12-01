@@ -37,7 +37,7 @@ export class ChatRealtimeService {
     const id = this.auctionId;
     if (!this.client?.connected || !id) return;
     this.auctionSubscription = this.client.subscribe(`/topic/auctions/${id}`, () => {
-      this.zone.run(() => this.eventsSubject.next({kind:'auction',auctionId:id}));
+      this.zone.run(() => this.eventsSubject.next({ kind: 'auction', auctionId: id }));
     });
   }
 
@@ -76,7 +76,7 @@ export class ChatRealtimeService {
         if (this.client !== client) return;
         this.zone.run(() => {
           this.connected = false;
-          if(event.reason === 'ACCOUNT_BLOCKED') this.eventsSubject.next({kind:'account-access'});
+          if (event.reason === 'ACCOUNT_BLOCKED') this.eventsSubject.next({ kind: 'account-access' });
           this.eventsSubject.next({ kind: 'disconnected' });
         });
       }
@@ -100,7 +100,10 @@ export class ChatRealtimeService {
   private receive(message: IMessage, kind: 'personal' | 'admin'): void {
     try {
       const payload = JSON.parse(message.body) as { conversationId?: number; kind?: string };
-      if(payload.kind === 'ACCOUNT_CHANGED'){this.zone.run(()=>this.eventsSubject.next({kind:'account-access'}));return;}
+      if (payload.kind === 'ACCOUNT_CHANGED') {
+        this.zone.run(() => this.eventsSubject.next({ kind: 'account-access' }));
+        return;
+      }
       const conversationId = payload.conversationId;
       if (typeof conversationId === 'number') {
         this.zone.run(() => this.eventsSubject.next({ kind, conversationId }));

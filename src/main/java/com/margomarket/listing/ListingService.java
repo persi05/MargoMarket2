@@ -94,7 +94,18 @@ public class ListingService {
     }
 
     public java.util.List<PrivateListingDetails> getPrivateDetails(List<Long> ids) {
-        return listingRepository.findAllById(ids).stream().map(l -> new PrivateListingDetails(l.getId(),"AUCTION".equals(l.getSaleMode()) ? null : l.getPrice(),l.getPriceMinor(),l.getGoldAmount(),l.getGoldRateMode(),l.getRateGoldUnits(),l.getRatePriceMinor(),l.getContact(),l.getStatus().getName())).toList();
+        return listingRepository.findAllById(ids).stream()
+                .map(l -> new PrivateListingDetails(
+                        l.getId(),
+                        "AUCTION".equals(l.getSaleMode()) ? null : l.getPrice(),
+                        l.getPriceMinor(),
+                        l.getGoldAmount(),
+                        l.getGoldRateMode(),
+                        l.getRateGoldUnits(),
+                        l.getRatePriceMinor(),
+                        l.getContact(),
+                        l.getStatus().getName()))
+                .toList();
     }
 
     public Listing getListing(Long id) {
@@ -109,17 +120,17 @@ public class ListingService {
 
     @Transactional
     public Listing createListing(ListingRequest request, User owner) {
-        userModeration.requireAllowed(owner,ModerationScope.ITEM_LISTINGS);
-        return createItemListing(request,owner);
+        userModeration.requireAllowed(owner, ModerationScope.ITEM_LISTINGS);
+        return createItemListing(request, owner);
     }
 
     @Transactional
-    public Listing createAuctionListing(ListingRequest request,User owner) {
-        userModeration.requireAllowed(owner,ModerationScope.AUCTION_LISTINGS);
-        return createItemListing(request,owner);
+    public Listing createAuctionListing(ListingRequest request, User owner) {
+        userModeration.requireAllowed(owner, ModerationScope.AUCTION_LISTINGS);
+        return createItemListing(request, owner);
     }
 
-    private Listing createItemListing(ListingRequest request,User owner) {
+    private Listing createItemListing(ListingRequest request, User owner) {
         Listing listing = new Listing();
         listing.setUser(owner);
         applyRequest(listing, request);
@@ -139,7 +150,7 @@ public class ListingService {
         if ("GOLD".equals(listing.getListingKind()) && !listing.isActive()) throw new IllegalArgumentException("Oferta złota nie jest aktywna");
         listing.setStatus(getStatus("sold"));
         listing.setSoldAt(LocalDateTime.now());
-        auctionPolicy.declaredSold(listing,currentUser.getId());
+        auctionPolicy.declaredSold(listing, currentUser.getId());
         List<Long> observerIds = favoriteRepository.findUserIdsByListingId(listing.getId());
         favoriteRepository.deleteByListingId(listing.getId());
         eventPublisher.publishEvent(new ListingSoldEvent(

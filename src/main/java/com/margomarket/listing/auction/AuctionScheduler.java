@@ -9,10 +9,15 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Slf4j
 public class AuctionScheduler {
+
     private final AuctionClosingService closing;
-    @Scheduled(fixedDelayString="${app.auctions.close-interval-ms:5000}")
+
+    @Scheduled(fixedDelayString = "${app.auctions.close-interval-ms:5000}")
     public void tick() {
-        try { closing.closeDue(); }
-        catch(RuntimeException ex) { log.error("Could not close due auctions",ex); }
+        try {
+            closing.closeDue();
+        } catch (RuntimeException ex) {
+            log.error("Could not close due auctions", ex);
+        }
     }
 }

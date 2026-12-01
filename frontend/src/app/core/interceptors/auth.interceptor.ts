@@ -21,7 +21,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authorizedRequest).pipe(
     catchError((error) => {
-      if(error instanceof HttpErrorResponse && error.status === 403 && error.error?.code === 'ACCOUNT_BLOCKED') access.show(error.error);
+      if (error instanceof HttpErrorResponse && error.status === 403 && error.error?.code === 'ACCOUNT_BLOCKED') access.show(error.error);
 
       if (error instanceof HttpErrorResponse && error.status === 401 && !isAuthRequest) {
         authService.logout();
