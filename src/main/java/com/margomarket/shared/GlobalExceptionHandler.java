@@ -26,7 +26,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
             org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ApiError> unreadableRequest(Exception exception) {
-        return ResponseEntity.badRequest().body(ApiError.of(400,"Bad Request","Nieprawidłowe dane żądania. Sprawdź kwoty, walutę i daty."));
+        return ResponseEntity.badRequest().body(ApiError.of(400, "Bad Request", "Nieprawidłowe dane żądania. Sprawdź kwoty, walutę i daty."));
     }
 
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
     public ResponseEntity<ApiError> concurrentChange(org.springframework.dao.OptimisticLockingFailureException exception) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(409,"Conflict","Ogłoszenie zostało zmienione. Odśwież dane i spróbuj ponownie."));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(409, "Conflict", "Ogłoszenie zostało zmienione. Odśwież dane i spróbuj ponownie."));
     }
 
     @ExceptionHandler(NotFoundException.class)

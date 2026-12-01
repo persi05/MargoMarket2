@@ -14,7 +14,7 @@ import java.util.Map;
 @Order(GlobalExceptionHandler.MODULE_HANDLERS)
 class ModerationExceptionHandler {
     @ExceptionHandler(UserRestrictedException.class)
-    public ResponseEntity<Map<String,Object>> restricted(UserRestrictedException exception) {
+    public ResponseEntity<Map<String, Object>> restricted(UserRestrictedException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.response());
     }
 }

@@ -54,7 +54,10 @@ public class SecurityController {
         }
         loginAttempts.recordSuccess(request.username(), ip);
         User user = (User) userService.loadUserByUsername(request.username());
-        if(user.isAccessBlocked()) throw new UserRestrictedException(ModerationScope.ACCOUNT,user.getAccountBlockReason(),user.getAccountBlockUntil());
+        if (user.isAccessBlocked()) {
+            throw new UserRestrictedException(
+                    ModerationScope.ACCOUNT, user.getAccountBlockReason(), user.getAccountBlockUntil());
+        }
         return new LoginResponse(
                 "Bearer",
                 jwtService.generateToken(user),

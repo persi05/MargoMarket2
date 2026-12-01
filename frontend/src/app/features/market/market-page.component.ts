@@ -54,7 +54,7 @@ export class MarketPageComponent {
   protected activeDiscussionListing: ListingResponse | null = null;
   protected readonly listings$ = combineLatest([this.pageSubject]).pipe(
     switchMap(([page]) => {
-      this.listingService.marketState['ITEM']={filter:{...this.filters.getRawValue()},page};
+      this.listingService.marketState['ITEM'] = { filter: { ...this.filters.getRawValue() }, page };
       this.loading = !this.backgroundRefresh;
       this.backgroundRefresh = false;
       this.requestInFlight = true;
@@ -81,15 +81,21 @@ export class MarketPageComponent {
   );
 
   constructor() {
-    const state=this.listingService.marketState['ITEM'];
-    if(state){this.filters.patchValue(state.filter);this.pageSubject.next(state.page);}
+    const state = this.listingService.marketState['ITEM'];
+    if (state) {
+      this.filters.patchValue(state.filter);
+      this.pageSubject.next(state.page);
+    }
     const timer = setInterval(() => this.refreshVisible(), 60000);
     const authSub = this.authService.user$.subscribe(() => {
       this.activeDiscussionListing = null;
       this.backgroundRefresh = false;
       this.pageSubject.next(this.pageSubject.value);
     });
-    inject(DestroyRef).onDestroy(()=>{clearInterval(timer);authSub.unsubscribe()});
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      authSub.unsubscribe();
+    });
 
     this.filters.controls.search.valueChanges.pipe(
       debounceTime(250),

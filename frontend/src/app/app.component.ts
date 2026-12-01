@@ -27,8 +27,8 @@ export class AppComponent {
   private readonly conversations = inject(ConversationService);
   private readonly realtime = inject(ChatRealtimeService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly accountAccess=inject(AccountAccessService);
-  private readonly http=inject(HttpClient);
+  protected readonly accountAccess = inject(AccountAccessService);
+  private readonly http = inject(HttpClient);
   protected unreadMessages = 0;
   /** Main navigation folded under a button on narrow screens. */
   protected readonly menuOpen = signal(false);
@@ -36,11 +36,35 @@ export class AppComponent {
   constructor() {
     inject(Router).events.pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.menuOpen.set(false));
-    effect(()=>{if(this.accountAccess.block())this.realtime.disconnect();else{const user=this.authService.currentUser;if(user)this.realtime.connect(user.role==='admin');}});
-    this.user$.pipe(switchMap(user=>{
-      this.accountAccess.clear();
-      return user ? merge(of(null),this.realtime.events$.pipe(filter(event=>event.kind==='account-access')),fromEvent(document,'visibilitychange').pipe(filter(()=>!document.hidden))).pipe(switchMap(()=>this.http.get<{accountBlock:AccountBlock|null}>(environment.apiUrl+'/auth/moderation').pipe(catchError(()=>of(null))))) : of(null);
-    }),takeUntilDestroyed(this.destroyRef)).subscribe(status=>{if(status){if(status.accountBlock)this.accountAccess.show(status.accountBlock);else this.accountAccess.clear();}});
+    effect(() => {
+      if (this.accountAccess.block()) {
+        this.realtime.disconnect();
+      } else {
+        const user = this.authService.currentUser;
+        if (user) this.realtime.connect(user.role === 'admin');
+      }
+    });
+
+    this.user$.pipe(
+      switchMap(user => {
+        this.accountAccess.clear();
+        if (!user) return of(null);
+        return merge(
+          of(null),
+          this.realtime.events$.pipe(filter(event => event.kind === 'account-access')),
+          fromEvent(document, 'visibilitychange').pipe(filter(() => !document.hidden))
+        ).pipe(
+          switchMap(() => this.http.get<{ accountBlock: AccountBlock | null }>(environment.apiUrl + '/auth/moderation').pipe(
+            catchError(() => of(null))
+          ))
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(status => {
+      if (!status) return;
+      if (status.accountBlock) this.accountAccess.show(status.accountBlock);
+      else this.accountAccess.clear();
+    });
 
     this.user$.pipe(
       switchMap(user => {

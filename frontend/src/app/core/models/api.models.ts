@@ -91,8 +91,24 @@ interface ListingCommon {
   soldAt: string | null;
 }
 
-export interface ItemListingResponse extends ListingCommon { listingKind:'ITEM'; itemType:LookupResponse; rarity:LookupResponse; level:number; goldAmount:null; priceMinor:null; }
-export interface GoldListingResponse extends ListingCommon { listingKind:'GOLD'; itemType:null; rarity:null; level:null; price:null; goldAmount:number; }
+export interface ItemListingResponse extends ListingCommon {
+  listingKind: 'ITEM';
+  itemType: LookupResponse;
+  rarity: LookupResponse;
+  level: number;
+  goldAmount: null;
+  priceMinor: null;
+}
+
+export interface GoldListingResponse extends ListingCommon {
+  listingKind: 'GOLD';
+  itemType: null;
+  rarity: null;
+  level: null;
+  price: null;
+  goldAmount: number;
+}
+
 export type ListingResponse = ItemListingResponse | GoldListingResponse;
 
 export interface ListingCommentResponse {

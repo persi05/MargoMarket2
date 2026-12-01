@@ -19,7 +19,10 @@ public class ConversationWebSocketConfig implements WebSocketMessageBrokerConfig
     private final ModerationWebSocketSessions moderationSessions;
 
     @Override
-    public void configureWebSocketTransport(org.springframework.web.socket.config.annotation.WebSocketTransportRegistration registration) { registration.addDecoratorFactory(moderationSessions); }
+    public void configureWebSocketTransport(
+            org.springframework.web.socket.config.annotation.WebSocketTransportRegistration registration) {
+        registration.addDecoratorFactory(moderationSessions);
+    }
 
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;

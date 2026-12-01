@@ -28,19 +28,19 @@ public class Listing {
     private long version;
     @Column(name = "sale_mode", nullable = false, length = 10)
     private String saleMode = "FIXED";
-    @Column(name="listing_kind", nullable=false, length=10)
+    @Column(name = "listing_kind", nullable = false, length = 10)
     private String listingKind = "ITEM";
-    @Column(name="gold_amount")
+    @Column(name = "gold_amount")
     private Long goldAmount;
-    @Column(name="price_minor")
+    @Column(name = "price_minor")
     private Long priceMinor;
-    @Column(name="gold_rate_mode", length=20)
+    @Column(name = "gold_rate_mode", length = 20)
     private String goldRateMode;
-    @Column(name="rate_gold_units")
+    @Column(name = "rate_gold_units")
     private Long rateGoldUnits;
-    @Column(name="rate_price_minor")
+    @Column(name = "rate_price_minor")
     private Long ratePriceMinor;
-    @Column(length=2000)
+    @Column(length = 2000)
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -13,7 +13,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 class UserModerationMigrationIT extends MigrationTestSupport {
     @Container
     static final PostgreSQLContainer DB =
-            new PostgreSQLContainer("postgres:17-alpine").withTmpFs(java.util.Map.of("/var/lib/postgresql/data","rw"))
+            new PostgreSQLContainer("postgres:17-alpine").withTmpFs(java.util.Map.of("/var/lib/postgresql/data", "rw"))
                     .withStartupTimeout(java.time.Duration.ofMinutes(3));
 
     @Test

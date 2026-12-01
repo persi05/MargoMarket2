@@ -47,7 +47,7 @@ public class ListingCommentService {
 
     @Transactional
     public ListingCommentResponse addComment(Long listingId, String body, User author) {
-        userModeration.requireAllowed(author,ModerationScope.COMMENTS);
+        userModeration.requireAllowed(author, ModerationScope.COMMENTS);
         Listing listing = getListing(listingId);
         if (!listing.isActive()) {
             throw new IllegalArgumentException("Dyskusja przy tym ogłoszeniu jest zamknięta.");

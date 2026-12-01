@@ -103,7 +103,13 @@ export class GoldFormComponent {
       next: () => this.router.navigateByUrl('/dashboard'),
       error: (e) => {
         this.busy = false;
-        const aliases: Record<string,string> = {serverId:'serverId', goldAmount:'amount', rateMode:'rate', rateGoldUnits:'rate', ratePriceMinor:'rate'};
+        const aliases: Record<string, string> = {
+          serverId: 'serverId',
+          goldAmount: 'amount',
+          rateMode: 'rate',
+          rateGoldUnits: 'rate',
+          ratePriceMinor: 'rate'
+        };
         const errors = e.error?.errors || {};
         let mapped = false;
         for (const [key, value] of Object.entries(errors)) {

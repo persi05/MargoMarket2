@@ -32,7 +32,7 @@ export class AdminPageComponent {
   private readonly conversationsService = inject(ConversationService);
   private readonly listingService = inject(ListingService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly stats$ = this.adminService.stats().pipe(shareReplay({bufferSize:1,refCount:true}));
+  protected readonly stats$ = this.adminService.stats().pipe(shareReplay({ bufferSize: 1, refCount: true }));
   protected readonly dictionaries$ = inject(DictionaryService).getAll();
   private readonly pageSubject = new BehaviorSubject(1);
   private readonly usersReloadSubject = new BehaviorSubject(0);

@@ -14,6 +14,6 @@ describe('auction gold input', () => {
     expect(parseGoldMillions('1,5m')).toBe(1500000);
     expect(parseGoldMillions('1.5')).toBe(1500000);
     expect(parseGoldMillions('0.000000001g')).toBe(1);
-    for (const invalid of ['0m','-2g','1,2.3g','2mg','1e3g']) expect(parseGoldMillions(invalid)).toBeNull();
+    for (const invalid of ['0m', '-2g', '1,2.3g', '2mg', '1e3g']) expect(parseGoldMillions(invalid)).toBeNull();
   });
 });

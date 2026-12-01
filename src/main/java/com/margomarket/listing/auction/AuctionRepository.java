@@ -47,8 +47,8 @@ public class AuctionRepository {
 
     public List<State> getAll(List<Long> ids) {
         if (ids.isEmpty()) return List.of();
-        String placeholders=String.join(",",java.util.Collections.nCopies(ids.size(),"?"));
-        return jdbc.query(SELECT + " WHERE a.id IN (" + placeholders + ")",this::map,ids.toArray());
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        return jdbc.query(SELECT + " WHERE a.id IN (" + placeholders + ")", this::map, ids.toArray());
     }
 
     private State map(ResultSet r, int row) throws SQLException {
