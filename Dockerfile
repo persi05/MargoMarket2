@@ -12,7 +12,12 @@ RUN --mount=type=cache,target=/root/.m2 chmod +x mvnw && ./mvnw -DskipTests pack
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-COPY --from=build /app/target/margomarket-0.0.1-SNAPSHOT.jar app.jar
+# Run without root: an attacker who gets code execution in the app gets only this user's rights.
+RUN addgroup -S app && adduser -S -G app app
+
+COPY --from=build --chown=root:root /app/target/margomarket-0.0.1-SNAPSHOT.jar app.jar
+
+USER app
 
 EXPOSE 8080
 
