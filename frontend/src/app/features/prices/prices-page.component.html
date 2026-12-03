@@ -48,7 +48,7 @@
             @if (data.upgradeable) { <th scope="col">Ulepszenie</th> }
             <th scope="col">Sugerowana cena</th><th scope="col">≈ złoto</th>
             @if (data.upgradeable) { <th scope="col">Cena +0</th><th scope="col">Koszt ulepy</th> }
-            <th scope="col">Podstawa</th><th scope="col">Transakcji</th>
+            <th scope="col">Sposób obliczenia</th>
           </tr></thead>
           <tbody>
             @for (row of data.levels; track row.enhancement) {
@@ -60,8 +60,7 @@
                   <td>{{ pln(row.baseGrosze) }}</td>
                   <td>{{ row.enhancement === 0 ? '—' : pln(row.upgradeGrosze) }}</td>
                 }
-                <td>{{ basis(row, data.upgradeable) }}</td>
-                <td>{{ row.sampleCount }}{{ row.convertedSamples ? ' (w tym ' + row.convertedSamples + ' przeliczonych)' : '' }}{{ row.lowData && row.sampleCount ? ' (mało danych)' : '' }}</td>
+                <td>{{ basis(row, data.upgradeable) }}{{ row.lowData && row.sampleCount ? ' (mało danych)' : '' }}</td>
               </tr>
             }
           </tbody>
