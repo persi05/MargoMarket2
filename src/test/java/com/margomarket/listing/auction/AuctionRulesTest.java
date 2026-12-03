@@ -7,11 +7,14 @@ import org.junit.jupiter.api.Test;
 
 class AuctionRulesTest {
     @Test
-    void minimumIsOnePercentRoundedUpWithCurrencyFloor() {
-        assertThat(AuctionRules.next("PLN", 1)).isEqualTo(101);
-        assertThat(AuctionRules.next("PLN", 10001)).isEqualTo(10102);
-        assertThat(AuctionRules.next("GOLD", 1)).isEqualTo(1000001);
+    void minimumIsOnePercentWithCurrencyFloorRoundedUpToWholeUnits() {
+        assertThat(AuctionRules.next("PLN", 1)).isEqualTo(200);
+        assertThat(AuctionRules.next("PLN", 10001)).isEqualTo(10200);
+        assertThat(AuctionRules.next("PLN", 1562300)).isEqualTo(1578000);
+        assertThat(AuctionRules.next("PLN", 1578000)).isEqualTo(1593800);
+        assertThat(AuctionRules.next("GOLD", 1)).isEqualTo(2000000);
         assertThat(AuctionRules.next("GOLD", 1500000000L)).isEqualTo(1515000000L);
+        assertThat(AuctionRules.next("GOLD", 1234567890L)).isEqualTo(1247000000L);
     }
 
     @Test
