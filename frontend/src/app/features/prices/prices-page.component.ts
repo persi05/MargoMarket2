@@ -118,7 +118,7 @@ export class PricesPageComponent {
   protected gold(units: number | null): string { return units === null ? '—' : formatGold(roundGold(units)); }
   protected basis(level: PriceLevel, upgradeable = true): string {
     if (level.basis === 'DIRECT') return upgradeable ? 'z transakcji na +' + level.enhancement : 'z transakcji';
-    if (level.basis === 'ESTIMATED') return level.upgradeRateMissing ? 'brak przelicznika ulepy' : 'cena +0 + ulepa';
+    if (level.basis === 'ESTIMATED') return level.upgradeRateMissing ? 'brak przelicznika ulepy' : 'cena +0 + koszt ulepy';
     return 'brak danych';
   }
   protected source(entry: PriceHistoryEntry): string {
