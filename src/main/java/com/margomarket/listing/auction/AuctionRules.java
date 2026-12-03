@@ -19,7 +19,10 @@ public final class AuctionRules {
     }
 
     public static Long next(String currency, long current) {
-        long result = current + Math.max("PLN".equals(currency) ? 100L : 1_000_000L, (current + 99) / 100);
+        long unit = "PLN".equals(currency) ? 100L : 1_000_000L;
+        long raw = current + Math.max(unit, (current + 99) / 100);
+        // Round the minimum up to a whole zloty or a whole million gold.
+        long result = (raw + unit - 1) / unit * unit;
         return result <= limit(currency) ? result : null;
     }
 
