@@ -75,56 +75,6 @@ public interface ListingRepository extends JpaRepository<Listing, Long>, org.spr
     @Query("""
         SELECT l
         FROM Listing l
-        WHERE l.status.name = 'active' AND l.saleMode = 'FIXED'
-          AND LOWER(l.itemName) LIKE LOWER(CONCAT('%', :search, '%'))
-          AND (:serverId IS NULL OR l.server.id = :serverId)
-          AND (:itemTypeId IS NULL OR l.itemType.id = :itemTypeId)
-          AND (:rarityId IS NULL OR l.rarity.id = :rarityId)
-          AND (:bound IS NULL OR l.bound = :bound)
-          AND (:currencyId IS NULL OR l.currency.id = :currencyId)
-          AND l.level BETWEEN :minLevel AND :maxLevel
-        ORDER BY l.createdAt DESC
-        """)
-        Page<Listing> findActiveListingsFiltered(
-            @Param("search") String search,
-            @Param("serverId") Long serverId,
-            @Param("itemTypeId") Long itemTypeId,
-            @Param("rarityId") Long rarityId,
-            @Param("bound") Boolean bound,
-            @Param("currencyId") Long currencyId,
-            @Param("minLevel") int minLevel,
-            @Param("maxLevel") int maxLevel,
-            Pageable pageable
-    );
-
-    @EntityGraph(attributePaths = {"user", "item", "itemType", "rarity", "currency", "server", "status"})
-    @Query("""
-        SELECT l
-        FROM Listing l
-        WHERE l.status.name = 'active' AND l.saleMode = 'FIXED'
-          AND (:serverId IS NULL OR l.server.id = :serverId)
-          AND (:itemTypeId IS NULL OR l.itemType.id = :itemTypeId)
-          AND (:rarityId IS NULL OR l.rarity.id = :rarityId)
-          AND (:bound IS NULL OR l.bound = :bound)
-          AND (:currencyId IS NULL OR l.currency.id = :currencyId)
-          AND l.level BETWEEN :minLevel AND :maxLevel
-        ORDER BY l.createdAt DESC
-        """)
-    Page<Listing> findActiveListingsFilteredWithoutSearch(
-            @Param("serverId") Long serverId,
-            @Param("itemTypeId") Long itemTypeId,
-            @Param("rarityId") Long rarityId,
-            @Param("bound") Boolean bound,
-            @Param("currencyId") Long currencyId,
-            @Param("minLevel") int minLevel,
-            @Param("maxLevel") int maxLevel,
-            Pageable pageable
-    );
-
-    @EntityGraph(attributePaths = {"user", "item", "itemType", "rarity", "currency", "server", "status"})
-    @Query("""
-        SELECT l
-        FROM Listing l
         WHERE LOWER(l.itemName) LIKE LOWER(CONCAT('%', :search, '%'))
           AND (:serverId IS NULL OR l.server.id = :serverId)
           AND (:statusName IS NULL OR l.status.name = :statusName)

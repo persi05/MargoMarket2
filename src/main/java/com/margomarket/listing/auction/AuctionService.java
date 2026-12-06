@@ -22,7 +22,9 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +41,7 @@ public class AuctionService {
     private final AuctionRealtimePublisher realtime;
     private final NotificationService notifications;
     private final TextModerationService textModeration;
+    private final TransactionTemplate transactions;
 
     public Map<String, Object> config() {
         return Map.of(
@@ -189,46 +192,29 @@ public class AuctionService {
         String visibility = viewer != null && viewer.isAdmin()
                 ? ""
                 : " AND (a.status='ACTIVE' OR (CASE WHEN a.status='CANCELLED' THEN COALESCE((SELECT min(h.created_at) FROM auction_audit h WHERE h.auction_id=a.id AND h.action='CANCELLED'),a.ends_at) ELSE a.ends_at END) >= clock_timestamp()-interval '1 day')";
-        String from = " FROM auctions a JOIN listings l ON l.id=a.id WHERE " + condition + visibility
-                + " AND (?::bigint IS NULL OR l.server_id=?) AND (?='' OR a.currency=?) AND lower(l.item_name) LIKE ? ESCAPE '!'"
-                + " AND (?::bigint IS NULL OR l.item_type_id=?) AND (?::boolean IS NULL OR l.is_bound=?) AND l.level BETWEEN ? AND ?";
-        String c = currency == null ? "" : currency;
-        String s = "%"
-                + (search == null ? "" : search.trim().toLowerCase(Locale.ROOT))
-                        .replace("!", "!!")
-                        .replace("%", "!%")
-                        .replace("_", "!_")
-                + "%";
-        long total = jdbc.queryForObject(
-                "SELECT count(*)" + from,
-                Long.class,
-                serverId,
-                serverId,
-                c,
-                c,
-                s,
-                itemTypeId,
-                itemTypeId,
-                bound,
-                bound,
-                minLevel == null ? 1 : minLevel,
-                maxLevel == null ? 300 : maxLevel);
+        // Only the filters actually given become conditions: "(? IS NULL OR col=?)" for each of them got a generic
+        // plan from PostgreSQL that walked every listing through the trigram index, even for an empty search.
+        var where = new StringBuilder(" FROM auctions a JOIN listings l ON l.id=a.id WHERE " + condition + visibility);
+        var args = new ArrayList<Object>();
+        if (serverId != null) { where.append(" AND l.server_id=?"); args.add(serverId); }
+        if (currency != null && !currency.isBlank()) { where.append(" AND a.currency=?"); args.add(currency); }
+        if (search != null && !search.isBlank()) {
+            where.append(" AND lower(l.item_name) LIKE ? ESCAPE '!'");
+            args.add("%" + search.trim().toLowerCase(Locale.ROOT)
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_") + "%");
+        }
+        if (itemTypeId != null) { where.append(" AND l.item_type_id=?"); args.add(itemTypeId); }
+        if (bound != null) { where.append(" AND l.is_bound=?"); args.add(bound); }
+        if (minLevel != null) { where.append(" AND l.level>=?"); args.add(minLevel); }
+        if (maxLevel != null) { where.append(" AND l.level<=?"); args.add(maxLevel); }
+        String from = where.toString();
+        long total = jdbc.queryForObject("SELECT count(*)" + from, Long.class, args.toArray());
         int current = Math.clamp(page, 1, 1_000_000);
+        args.add((current - 1) * 20);
         var ids = jdbc.queryForList(
-                "SELECT a.id" + from + " ORDER BY a.ends_at,a.id LIMIT 20 OFFSET ?",
-                Long.class,
-                serverId,
-                serverId,
-                c,
-                c,
-                s,
-                itemTypeId,
-                itemTypeId,
-                bound,
-                bound,
-                minLevel == null ? 1 : minLevel,
-                maxLevel == null ? 300 : maxLevel,
-                (current - 1) * 20);
+                "SELECT a.id" + from + " ORDER BY a.ends_at,a.id LIMIT 20 OFFSET ?", Long.class, args.toArray());
         List<AuctionResponse> content = List.of();
         if (!ids.isEmpty()) {
             var states = auctions.getAll(ids).stream().collect(java.util.stream.Collectors.toMap(State::id, a -> a));
@@ -261,15 +247,21 @@ public class AuctionService {
                 key);
     }
 
-    @Transactional
+    // No surrounding transaction: the rate limiter commits in its own one, and calling it while this method
+    // held a connection made every bid need two at once, which deadlocked the pool under a burst of bids.
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public Receipt bid(long id, PlaceBidRequest r, User user) {
         userModeration.requireAllowed(user, ModerationScope.BIDDING);
         var prior = receipt(id, user, r.idempotencyKey());
         if (!prior.isEmpty()) return replay(prior.getFirst(), r);
         long wait = limiter.attempt(user.getId(), id);
         if (wait > 0) throw new AuctionRateLimitException(wait);
+        return transactions.execute(status -> placeBid(id, r, user));
+    }
+
+    private Receipt placeBid(long id, PlaceBidRequest r, User user) {
         State a = auctions.lock(id);
-        prior = receipt(id, user, r.idempotencyKey());
+        var prior = receipt(id, user, r.idempotencyKey());
         if (!prior.isEmpty()) return replay(prior.getFirst(), r);
         var now = auctions.now();
         if (!user.isEmailVerified()
