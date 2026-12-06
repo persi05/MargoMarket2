@@ -23,11 +23,16 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -45,32 +50,28 @@ public class ListingService {
     private final AuctionListingPolicy auctionPolicy;
 
     public Page<Listing> searchActiveListings(ListingFilter filter) {
-        Pageable pageable = PageRequest.of(Math.max(0, filter.getPage() - 1), PAGE_SIZE);
-
-        if (!filter.hasSearch()) {
-            return listingRepository.findActiveListingsFilteredWithoutSearch(
-                    filter.getServerId(),
-                    filter.getItemTypeId(),
-                    filter.getRarityId(),
-                    filter.getBound(),
-                    filter.getCurrencyId(),
-                    filter.getMinLevelOrDefault(),
-                    filter.getMaxLevelOrDefault(),
-                    pageable
-            );
-        }
-
-        return listingRepository.findActiveListingsFiltered(
-                filter.getSearchOrEmpty(),
-                filter.getServerId(),
-                filter.getItemTypeId(),
-                filter.getRarityId(),
-                filter.getBound(),
-                filter.getCurrencyId(),
-                filter.getMinLevelOrDefault(),
-                filter.getMaxLevelOrDefault(),
-                pageable
-        );
+        Pageable pageable = PageRequest.of(
+                Math.max(0, filter.getPage() - 1), PAGE_SIZE, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
+        Specification<Listing> spec = (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            p.add(cb.equal(root.get("listingKind"), "ITEM"));
+            p.add(cb.equal(root.get("saleMode"), "FIXED"));
+            p.add(cb.equal(root.get("status").get("name"), "active"));
+            if (filter.hasSearch()) p.add(cb.like(cb.lower(root.get("itemName")), "%" + filter.getSearchOrEmpty()
+                    .toLowerCase(Locale.ROOT)
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_") + "%", '!'));
+            if (filter.getServerId() != null) p.add(cb.equal(root.get("server").get("id"), filter.getServerId()));
+            if (filter.getItemTypeId() != null) p.add(cb.equal(root.get("itemType").get("id"), filter.getItemTypeId()));
+            if (filter.getRarityId() != null) p.add(cb.equal(root.get("rarity").get("id"), filter.getRarityId()));
+            if (filter.getBound() != null) p.add(cb.equal(root.get("bound"), filter.getBound()));
+            if (filter.getCurrencyId() != null) p.add(cb.equal(root.get("currency").get("id"), filter.getCurrencyId()));
+            if (filter.getMinLevelOrDefault() > 0) p.add(cb.ge(root.get("level"), filter.getMinLevelOrDefault()));
+            if (filter.getMaxLevelOrDefault() < 300) p.add(cb.le(root.get("level"), filter.getMaxLevelOrDefault()));
+            return cb.and(p.toArray(Predicate[]::new));
+        };
+        return listingRepository.findAll(spec, pageable);
     }
 
     public Page<Listing> searchAllListingsAdmin(ListingFilter filter) {

@@ -185,6 +185,37 @@ class AuctionIntegrationIT {
     }
 
     @Test
+    void listFiltersNarrowTheResultsOnlyByTheFiltersGiven() {
+        String name = "Topór filtrowany " + UUID.randomUUID();
+        jdbc.update("UPDATE items SET name=? WHERE id=?", name, item);
+        long id = create();
+        jdbc.update("UPDATE listings SET level=120, is_bound=true WHERE id=?", id);
+        var listing = jdbc.queryForMap("SELECT server_id, item_type_id FROM listings WHERE id=?", id);
+        long server = ((Number) listing.get("server_id")).longValue();
+        long type = ((Number) listing.get("item_type_id")).longValue();
+        long otherServer = jdbc.queryForObject("SELECT id FROM servers WHERE id<>? ORDER BY id LIMIT 1", Long.class, server);
+        long otherType = jdbc.queryForObject("SELECT id FROM item_types WHERE id<>? ORDER BY id LIMIT 1", Long.class, type);
+        String search = name.toUpperCase(java.util.Locale.ROOT);
+
+        assertThat(found(null, null, search, null, null, null, null)).containsExactly(id);
+        assertThat(found(server, "PLN", search, type, true, 100, 150)).containsExactly(id);
+        assertThat(found(otherServer, null, search, null, null, null, null)).isEmpty();
+        assertThat(found(null, "GOLD", search, null, null, null, null)).isEmpty();
+        assertThat(found(null, null, search, otherType, null, null, null)).isEmpty();
+        assertThat(found(null, null, search, null, false, null, null)).isEmpty();
+        assertThat(found(null, null, search, null, null, 121, null)).isEmpty();
+        assertThat(found(null, null, search, null, null, null, 119)).isEmpty();
+        assertThat(found(null, null, "%", null, null, null, null)).doesNotContain(id);
+        assertThat(auctions.search(null, null, "", 1, "ACTIVE", null).totalElements()).isPositive();
+    }
+
+    private List<Long> found(Long server, String currency, String search, Long type, Boolean bound, Integer min, Integer max) {
+        return auctions.search(server, currency, search, 1, "ACTIVE", null, type, bound, min, max).content().stream()
+                .map(AuctionResponse::id)
+                .toList();
+    }
+
+    @Test
     void validatesCurrencyAgeOwnerMinimumAndLeadingBidder() {
         long id = create();
         assertThatThrownBy(() -> auctions.bid(id, bid(1000), seller)).isInstanceOf(ForbiddenOperationException.class);

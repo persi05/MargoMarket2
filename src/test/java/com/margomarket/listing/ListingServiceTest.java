@@ -265,32 +265,20 @@ class ListingServiceTest {
     }
 
     @Test
-    void searchActiveListingsUsesSearchQueryWhenSearchTextIsPresent() {
+    @SuppressWarnings("unchecked")
+    void searchActiveListingsAsksForTheRequestedPageNewestFirst() {
         ListingFilter filter = new ListingFilter();
         filter.setSearch("  miecz  ");
         filter.setPage(2);
         Page<Listing> expectedPage = new PageImpl<>(List.of());
-
-        when(listingRepository.findActiveListingsFiltered(
-                eq("miecz"), eq(null), eq(null), eq(null), eq(null), eq(null), eq(0), eq(300), any(Pageable.class)
-        )).thenReturn(expectedPage);
-
-        Page<Listing> result = listingService.searchActiveListings(filter);
-
-        assertThat(result).isSameAs(expectedPage);
-    }
-
-    @Test
-    void searchActiveListingsPassesUnboundFilterWithoutSearchText() {
-        ListingFilter filter = new ListingFilter();
-        filter.setBound(false);
-        Page<Listing> expectedPage = new PageImpl<>(List.of());
-
-        when(listingRepository.findActiveListingsFilteredWithoutSearch(
-                eq(null), eq(null), eq(null), eq(false), eq(null), eq(0), eq(300), any(Pageable.class)
-        )).thenReturn(expectedPage);
+        var pageable = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+        when(listingRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), pageable.capture()))
+                .thenReturn(expectedPage);
 
         assertThat(listingService.searchActiveListings(filter)).isSameAs(expectedPage);
+        assertThat(pageable.getValue().getPageNumber()).isEqualTo(1);
+        assertThat(pageable.getValue().getPageSize()).isEqualTo(50);
+        assertThat(pageable.getValue().getSort().toString()).isEqualTo("createdAt: DESC,id: DESC");
     }
 
     @Test
