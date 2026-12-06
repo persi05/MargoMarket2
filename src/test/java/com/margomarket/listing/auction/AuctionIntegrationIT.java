@@ -255,6 +255,34 @@ class AuctionIntegrationIT {
     }
 
     @Test
+    void moreSimultaneousBidsThanPooledConnectionsDoNotExhaustThePool() throws Exception {
+        long id = create();
+        // Twice the default Hikari pool (10): a bid that holds one connection while waiting for another deadlocks.
+        var bidders = new ArrayList<User>();
+        for (int i = 0; i < 20; i++) bidders.add(account("user"));
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var futures = bidders.stream()
+                    .map(u -> pool.submit(() -> {
+                        start.await();
+                        try {
+                            auctions.bid(id, bid(1000), u);
+                            return true;
+                        } catch (IllegalArgumentException ex) {
+                            return false;
+                        }
+                    }))
+                    .toList();
+            start.countDown();
+            int successes = 0;
+            for (var f : futures) if (f.get(20, TimeUnit.SECONDS)) successes++;
+            assertThat(successes).isEqualTo(1);
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auction_bids WHERE auction_id=?", Long.class, id))
+                .isEqualTo(1);
+    }
+
+    @Test
     void concurrentEqualBidsAcceptExactlyOne() throws Exception {
         long id = create();
         var start = new CountDownLatch(1);

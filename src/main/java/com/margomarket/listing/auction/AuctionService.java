@@ -22,7 +22,9 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +41,7 @@ public class AuctionService {
     private final AuctionRealtimePublisher realtime;
     private final NotificationService notifications;
     private final TextModerationService textModeration;
+    private final TransactionTemplate transactions;
 
     public Map<String, Object> config() {
         return Map.of(
@@ -244,15 +247,21 @@ public class AuctionService {
                 key);
     }
 
-    @Transactional
+    // No surrounding transaction: the rate limiter commits in its own one, and calling it while this method
+    // held a connection made every bid need two at once, which deadlocked the pool under a burst of bids.
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public Receipt bid(long id, PlaceBidRequest r, User user) {
         userModeration.requireAllowed(user, ModerationScope.BIDDING);
         var prior = receipt(id, user, r.idempotencyKey());
         if (!prior.isEmpty()) return replay(prior.getFirst(), r);
         long wait = limiter.attempt(user.getId(), id);
         if (wait > 0) throw new AuctionRateLimitException(wait);
+        return transactions.execute(status -> placeBid(id, r, user));
+    }
+
+    private Receipt placeBid(long id, PlaceBidRequest r, User user) {
         State a = auctions.lock(id);
-        prior = receipt(id, user, r.idempotencyKey());
+        var prior = receipt(id, user, r.idempotencyKey());
         if (!prior.isEmpty()) return replay(prior.getFirst(), r);
         var now = auctions.now();
         if (!user.isEmailVerified()
